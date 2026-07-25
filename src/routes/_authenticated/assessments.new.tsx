@@ -10,6 +10,8 @@ import { Card } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SUBJECT_AREAS, type SubjectArea } from "@/lib/subjectAreas";
 import { parseUploadedFile } from "@/lib/fileParse";
+import { DEMO_ASSESSMENT } from "@/lib/demoAssessment";
+import { StepIndicator } from "@/components/StepIndicator";
 import { toast } from "sonner";
 import { z } from "zod";
 
@@ -32,6 +34,15 @@ function NewAssessment() {
   const [originalText, setOriginalText] = useState("");
   const [fileName, setFileName] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  function loadDemo() {
+    setTitle(DEMO_ASSESSMENT.title);
+    setCourseCode(DEMO_ASSESSMENT.courseCode);
+    setSubjectArea(DEMO_ASSESSMENT.subjectArea);
+    setOriginalText(DEMO_ASSESSMENT.originalText);
+    setFileName(null);
+    toast.success("Demo assessment loaded — no student data included.");
+  }
 
   async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
@@ -79,14 +90,27 @@ function NewAssessment() {
 
   return (
     <AppShell>
+      <StepIndicator current="paste" />
       <div className="mb-8">
-        <h1 className="text-3xl text-primary" style={{ fontFamily: "'Fraunces', serif", fontWeight: 600 }}>
-          New assessment
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Paste the original assessment or upload a PDF / DOCX. Nothing is sent to any AI service until
-          the anonymisation gate passes.
-        </p>
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h1 className="text-3xl text-primary" style={{ fontFamily: "'Fraunces', serif", fontWeight: 600 }}>
+              New assessment
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Paste the original assessment or upload a PDF / DOCX. Nothing is sent to any AI service until
+              the anonymisation gate passes.
+            </p>
+          </div>
+          <Button type="button" variant="outline" onClick={loadDemo}>
+            Load demo assessment
+          </Button>
+        </div>
+        <div className="mt-4 border-l-2 border-accent bg-accent/5 px-3 py-2 text-xs text-foreground">
+          <span className="font-semibold text-accent">Privacy note.</span>{" "}
+          Never paste text containing student names, national IDs, phone numbers, emails, or individual
+          marks. The anonymisation gate blocks obvious cases, but you are the primary safeguard.
+        </div>
       </div>
 
       <Card className="p-6">
