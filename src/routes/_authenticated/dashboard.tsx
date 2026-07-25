@@ -60,8 +60,11 @@ function Dashboard() {
         <div className="text-sm text-muted-foreground">Loading…</div>
       ) : !assessments || assessments.length === 0 ? (
         <Card className="p-10 text-center">
-          <p className="text-sm text-muted-foreground">
-            No assessments yet. Start with your first redesign.
+          <p className="text-sm font-medium text-foreground">
+            No assessments yet.
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Paste an exam question, redact any student identifiers, and we'll produce three defensible AI-era variants plus a formal governance log you can put in front of your Dean.
           </p>
           <div className="mt-4">
             <Link to="/assessments/new">
