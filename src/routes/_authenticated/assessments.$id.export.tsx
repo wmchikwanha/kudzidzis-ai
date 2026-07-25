@@ -7,6 +7,8 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toWhatsappChunks, stripMarkdown } from "@/lib/whatsapp";
+import { stripReplacementMarker } from "@/lib/aiProvider";
+import { StepIndicator } from "@/components/StepIndicator";
 import type { Database } from "@/integrations/supabase/types";
 import { toast } from "sonner";
 
@@ -36,12 +38,13 @@ function ExportPage() {
   const [chosen, setChosen] = useState<Variant>("ai_assisted");
   const selected = data?.find((r) => r.variant === chosen);
   const chunks = useMemo(
-    () => (selected ? toWhatsappChunks(stripMarkdown(selected.content_markdown)) : []),
+    () => (selected ? toWhatsappChunks(stripMarkdown(stripReplacementMarker(selected.content_markdown))) : []),
     [selected],
   );
 
   return (
     <AppShell>
+      <StepIndicator current="export" />
       <div className="mb-6">
         <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Export</div>
         <h1 className="text-3xl text-primary" style={{ fontFamily: "'Fraunces', serif", fontWeight: 600 }}>

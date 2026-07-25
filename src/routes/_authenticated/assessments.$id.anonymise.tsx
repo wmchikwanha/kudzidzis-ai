@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { scanText, redact, FLAG_LABELS, type Flag } from "@/lib/anonymise";
+import { StepIndicator } from "@/components/StepIndicator";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/assessments/$id/anonymise")({
@@ -79,6 +80,7 @@ function AnonymisePage() {
 
   return (
     <AppShell>
+      <StepIndicator current="anonymise" />
       <div className="mb-6">
         <h1 className="text-3xl text-primary" style={{ fontFamily: "'Fraunces', serif", fontWeight: 600 }}>
           Anonymisation gate

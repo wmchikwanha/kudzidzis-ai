@@ -7,7 +7,13 @@ import { AppShell } from "@/components/AppShell";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { RadialGauge } from "@/components/RadialGauge";
-import { generateAssessmentVariants, type VariantKind } from "@/lib/aiProvider";
+import {
+  generateAssessmentVariants,
+  extractReplacements,
+  stripReplacementMarker,
+  type VariantKind,
+} from "@/lib/aiProvider";
+import { StepIndicator } from "@/components/StepIndicator";
 import { toast } from "sonner";
 
 const LABEL: Record<VariantKind, string> = {
@@ -72,6 +78,7 @@ function Results() {
 
   return (
     <AppShell>
+      <StepIndicator current="variants" />
       <div className="mb-6 flex items-end justify-between">
         <div>
           <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Results</div>
@@ -90,7 +97,10 @@ function Results() {
       </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        {data.redesigns.map((r) => (
+        {data.redesigns.map((r) => {
+          const replacements = extractReplacements(r.content_markdown);
+          const body = stripReplacementMarker(r.content_markdown);
+          return (
           <Card key={r.id} className="flex flex-col p-5">
             <div className="flex items-start justify-between">
               <div>
@@ -100,9 +110,27 @@ function Results() {
             </div>
             <p className="mt-3 text-xs text-muted-foreground">{r.alignment_rationale}</p>
 
+            {replacements.length > 0 && (
+              <div className="mt-3 rounded-md border border-accent/30 bg-accent/5 px-3 py-2">
+                <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
+                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-accent" /> Localised · {replacements.length}
+                </div>
+                <ul className="mt-1.5 space-y-1 text-xs text-foreground">
+                  {replacements.slice(0, 4).map((rep, i) => (
+                    <li key={i}>
+                      <span className="text-muted-foreground">{rep.from}</span> → <span className="font-medium">{rep.to}</span>
+                    </li>
+                  ))}
+                  {replacements.length > 4 && (
+                    <li className="text-muted-foreground">+{replacements.length - 4} more…</li>
+                  )}
+                </ul>
+              </div>
+            )}
+
             <div className={`mt-4 overflow-hidden text-sm prose-sm ${expanded[r.id] ? "" : "max-h-40"}`}>
               <div className="prose prose-sm max-w-none prose-headings:font-semibold prose-headings:text-primary">
-                <ReactMarkdown>{r.content_markdown}</ReactMarkdown>
+                <ReactMarkdown>{body}</ReactMarkdown>
               </div>
             </div>
 
@@ -126,7 +154,7 @@ function Results() {
                 size="sm"
                 variant="ghost"
                 onClick={() => {
-                  navigator.clipboard.writeText(r.content_markdown);
+                  navigator.clipboard.writeText(body);
                   toast.success("Copied");
                 }}
               >
@@ -134,7 +162,8 @@ function Results() {
               </Button>
             </div>
           </Card>
-        ))}
+          );
+        })}
       </div>
     </AppShell>
   );

@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
 import { Card } from "@/components/ui/card";
 import { generateAssessmentVariants } from "@/lib/aiProvider";
+import { StepIndicator } from "@/components/StepIndicator";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/assessments/$id/processing")({
@@ -34,20 +35,29 @@ function Processing() {
       const { data: a, error } = await supabase.from("assessments").select("*").eq("id", id).single();
       if (error || !a) return toast.error(error?.message ?? "Not found");
 
-      const variants = await generateAssessmentVariants({
-        originalText: a.original_text,
-        subjectArea: a.subject_area,
-        courseCode: a.course_code ?? undefined,
-        title: a.title,
-      });
-
-      // Simulate progressive completion
-      for (const v of variants) {
-        await new Promise((r) => setTimeout(r, 400));
-        setStatus((s) => ({ ...s, [v.variant]: "done" }));
+      let variants;
+      try {
+        variants = await generateAssessmentVariants({
+          originalText: a.original_text,
+          subjectArea: a.subject_area,
+          courseCode: a.course_code ?? undefined,
+          title: a.title,
+        });
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : "Generation failed.";
+        if (msg.includes("ANONYMISATION_VIOLATION")) {
+          toast.error("Anonymisation violation — please redact identifiers first.");
+          return navigate({ to: "/assessments/$id/anonymise", params: { id } });
+        }
+        toast.error(msg);
+        return navigate({ to: "/dashboard" });
       }
 
-      // Replace redesigns
+      for (const v of variants) {
+        setStatus((s) => ({ ...s, [v.variant]: "done" }));
+        await new Promise((r) => setTimeout(r, 250));
+      }
+
       await supabase.from("redesigns").delete().eq("assessment_id", id);
       const { error: insErr } = await supabase.from("redesigns").insert(
         variants.map((v) => ({
@@ -68,11 +78,12 @@ function Processing() {
 
   return (
     <AppShell>
+      <StepIndicator current="variants" />
       <h1 className="text-3xl text-primary" style={{ fontFamily: "'Fraunces', serif", fontWeight: 600 }}>
         Redesigning your assessment
       </h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        Generating three defensible variants in parallel.
+        Generating three defensible variants in parallel — draft pass then a Zimbabwean cultural-injection pass.
       </p>
       <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
         {VARIANTS.map((v) => (
