@@ -1,0 +1,170 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useMemo, useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { AppShell } from "@/components/AppShell";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { scanText, redact, FLAG_LABELS, type Flag } from "@/lib/anonymise";
+import { toast } from "sonner";
+
+export const Route = createFileRoute("/_authenticated/assessments/$id/anonymise")({
+  head: () => ({ meta: [{ title: "Privacy check — KudzidzisAI" }] }),
+  component: AnonymisePage,
+});
+
+function AnonymisePage() {
+  const { id } = Route.useParams();
+  const navigate = useNavigate();
+  const { data: assessment } = useQuery({
+    queryKey: ["assessment", id],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("assessments").select("*").eq("id", id).single();
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const [text, setText] = useState<string>("");
+  const [c1, setC1] = useState(false);
+  const [c2, setC2] = useState(false);
+  const [c3, setC3] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (assessment?.original_text) setText(assessment.original_text);
+  }, [assessment?.original_text]);
+
+  const flags = useMemo(() => scanText(text), [text]);
+
+  function removeFlag(f: Flag) {
+    setText((t) => redact(t, f));
+  }
+  function removeAll() {
+    let t = text;
+    // Redact from end to start to keep offsets stable
+    const sorted = [...flags].sort((a, b) => b.start - a.start);
+    for (const f of sorted) t = redact(t, f);
+    setText(t);
+  }
+
+  const allChecked = c1 && c2 && c3;
+  const canContinue = allChecked && flags.length === 0;
+
+  async function onContinue() {
+    setSaving(true);
+    const { error } = await supabase
+      .from("assessments")
+      .update({ original_text: text })
+      .eq("id", id);
+    setSaving(false);
+    if (error) return toast.error(error.message);
+    navigate({ to: "/assessments/$id/processing", params: { id } });
+  }
+
+  // Highlighted segments
+  const segments = useMemo(() => {
+    if (flags.length === 0) return [{ text, flag: null as Flag | null }];
+    const out: { text: string; flag: Flag | null }[] = [];
+    let cursor = 0;
+    for (const f of flags) {
+      if (f.start > cursor) out.push({ text: text.slice(cursor, f.start), flag: null });
+      out.push({ text: text.slice(f.start, f.end), flag: f });
+      cursor = f.end;
+    }
+    if (cursor < text.length) out.push({ text: text.slice(cursor), flag: null });
+    return out;
+  }, [text, flags]);
+
+  return (
+    <AppShell>
+      <div className="mb-6">
+        <h1 className="text-3xl text-primary" style={{ fontFamily: "'Fraunces', serif", fontWeight: 600 }}>
+          Anonymisation gate
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Nothing is sent to any AI service until you confirm this text is free of student
+          identifiers.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2 p-5">
+          <div className="mb-3 flex items-center justify-between">
+            <div className="text-sm font-medium">Assessment text</div>
+            {flags.length > 0 && (
+              <Button size="sm" variant="outline" onClick={removeAll}>
+                Redact all {flags.length}
+              </Button>
+            )}
+          </div>
+          <div className="max-h-[420px] overflow-auto rounded-md border border-border bg-muted/30 p-4 text-sm whitespace-pre-wrap font-mono leading-6">
+            {segments.map((s, i) =>
+              s.flag ? (
+                <span key={i} className="rounded bg-accent/25 px-1 text-foreground">
+                  {s.text}
+                  <button
+                    type="button"
+                    onClick={() => removeFlag(s.flag!)}
+                    className="ml-1 rounded bg-accent px-1.5 py-0.5 text-[10px] font-medium text-accent-foreground hover:opacity-90"
+                  >
+                    Remove
+                  </button>
+                </span>
+              ) : (
+                <span key={i}>{s.text}</span>
+              ),
+            )}
+          </div>
+        </Card>
+
+        <div className="space-y-4">
+          <Card className="p-5">
+            <div className="text-sm font-medium">Detected identifiers</div>
+            {flags.length === 0 ? (
+              <div className="mt-2 text-sm text-muted-foreground">None found. ✔</div>
+            ) : (
+              <ul className="mt-2 space-y-2 text-sm">
+                {flags.map((f, i) => (
+                  <li key={i} className="flex items-center justify-between gap-2">
+                    <span>
+                      <span className="text-muted-foreground">{FLAG_LABELS[f.kind]}:</span>{" "}
+                      <span className="font-mono">{f.match}</span>
+                    </span>
+                    <button
+                      className="rounded bg-accent px-2 py-0.5 text-xs text-accent-foreground"
+                      onClick={() => removeFlag(f)}
+                    >
+                      Remove
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+
+          <Card className="p-5">
+            <div className="text-sm font-medium">Confirm</div>
+            <div className="mt-3 space-y-3">
+              {[
+                ["c1", "No student names in this text", c1, setC1],
+                ["c2", "No student ID numbers", c2, setC2],
+                ["c3", "No individual marks or grades", c3, setC3],
+              ].map(([id, label, val, set]: any) => (
+                <label key={id} className="flex items-start gap-2 text-sm">
+                  <Checkbox checked={val} onCheckedChange={(v) => set(v === true)} />
+                  <span>{label}</span>
+                </label>
+              ))}
+            </div>
+          </Card>
+
+          <Button className="w-full" disabled={!canContinue || saving} onClick={onContinue}>
+            {saving ? "Saving…" : canContinue ? "Continue" : flags.length > 0 ? `Resolve ${flags.length} flag(s)` : "Tick all boxes to continue"}
+          </Button>
+        </div>
+      </div>
+    </AppShell>
+  );
+}
