@@ -33,6 +33,7 @@ function Landing() {
   const [role, setRole] = useState("");
   const [institution, setInstitution] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [joined, setJoined] = useState(false);
 
   async function submitWaitlist(e: React.FormEvent) {
     e.preventDefault();
@@ -52,7 +53,7 @@ function Landing() {
       toast.error("Could not join the waitlist. Please try again.");
       return;
     }
-    toast.success("You're on the waitlist. Mazviita.");
+    setJoined(true);
     setEmail("");
     setRole("");
     setInstitution("");
@@ -137,14 +138,39 @@ function Landing() {
         <p className="mt-2 text-sm text-muted-foreground">
           Lecturers, deans, and quality-assurance officers in Zimbabwean tertiary institutions.
         </p>
-        <form onSubmit={submitWaitlist} className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-3">
-          <Input placeholder="you@university.ac.zw" value={email} onChange={(e) => setEmail(e.target.value)} required />
-          <Input placeholder="Role (e.g. Senior Lecturer)" value={role} onChange={(e) => setRole(e.target.value)} maxLength={100} />
-          <Input placeholder="Institution" value={institution} onChange={(e) => setInstitution(e.target.value)} maxLength={200} />
-          <div className="md:col-span-3">
-            <Button type="submit" disabled={submitting}>{submitting ? "Adding…" : "Join waitlist"}</Button>
+        {joined ? (
+          <div className="mt-6 rounded-md border border-accent/40 bg-accent/5 p-6">
+            <div className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">Mazviita</div>
+            <p className="mt-2 text-lg text-foreground" style={{ fontFamily: "'Fraunces', serif", fontWeight: 600 }}>
+              You're on the waitlist.
+            </p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              We'll be in touch when the on-premises build is ready for your institution. In the meantime you
+              can try the cloud demo twin.
+            </p>
+            <div className="mt-4 flex gap-2">
+              <Link to="/auth"><Button size="sm">Try the demo</Button></Link>
+              <button
+                onClick={() => setJoined(false)}
+                className="rounded-md border border-border px-3 py-1.5 text-sm text-muted-foreground hover:text-primary"
+              >
+                Add another person
+              </button>
+            </div>
           </div>
-        </form>
+        ) : (
+          <form onSubmit={submitWaitlist} className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-3">
+            <Input placeholder="you@university.ac.zw" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            <Input placeholder="Role (e.g. Senior Lecturer)" value={role} onChange={(e) => setRole(e.target.value)} maxLength={100} />
+            <Input placeholder="Institution" value={institution} onChange={(e) => setInstitution(e.target.value)} maxLength={200} />
+            <div className="md:col-span-3">
+              <Button type="submit" disabled={submitting}>{submitting ? "Adding…" : "Join waitlist"}</Button>
+            </div>
+            <p className="md:col-span-3 text-xs text-muted-foreground">
+              Privacy note: never enter student data into the cloud demo. Use anonymised text only.
+            </p>
+          </form>
+        )}
       </section>
 
       <footer className="border-t border-border/70">
