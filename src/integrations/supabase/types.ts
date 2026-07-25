@@ -14,7 +14,196 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      assessments: {
+        Row: {
+          course_code: string | null
+          created_at: string
+          id: string
+          level: string
+          original_text: string
+          source_file_name: string | null
+          status: Database["public"]["Enums"]["assessment_status"]
+          subject_area: Database["public"]["Enums"]["subject_area"]
+          title: string
+          user_id: string
+        }
+        Insert: {
+          course_code?: string | null
+          created_at?: string
+          id?: string
+          level?: string
+          original_text: string
+          source_file_name?: string | null
+          status?: Database["public"]["Enums"]["assessment_status"]
+          subject_area?: Database["public"]["Enums"]["subject_area"]
+          title: string
+          user_id: string
+        }
+        Update: {
+          course_code?: string | null
+          created_at?: string
+          id?: string
+          level?: string
+          original_text?: string
+          source_file_name?: string | null
+          status?: Database["public"]["Enums"]["assessment_status"]
+          subject_area?: Database["public"]["Enums"]["subject_area"]
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      cultural_contexts: {
+        Row: {
+          id: string
+          subject_area: Database["public"]["Enums"]["subject_area"] | null
+          usage_note: string | null
+          western_pattern: string
+          zimbabwean_replacement: string
+        }
+        Insert: {
+          id?: string
+          subject_area?: Database["public"]["Enums"]["subject_area"] | null
+          usage_note?: string | null
+          western_pattern: string
+          zimbabwean_replacement: string
+        }
+        Update: {
+          id?: string
+          subject_area?: Database["public"]["Enums"]["subject_area"] | null
+          usage_note?: string | null
+          western_pattern?: string
+          zimbabwean_replacement?: string
+        }
+        Relationships: []
+      }
+      governance_logs: {
+        Row: {
+          assessment_id: string
+          created_at: string
+          document_hash: string
+          id: string
+          log_json: Json
+          user_id: string
+        }
+        Insert: {
+          assessment_id: string
+          created_at?: string
+          document_hash: string
+          id?: string
+          log_json: Json
+          user_id: string
+        }
+        Update: {
+          assessment_id?: string
+          created_at?: string
+          document_hash?: string
+          id?: string
+          log_json?: Json
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "governance_logs_assessment_id_fkey"
+            columns: ["assessment_id"]
+            isOneToOne: false
+            referencedRelation: "assessments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          department: string | null
+          full_name: string | null
+          id: string
+          institution: string | null
+        }
+        Insert: {
+          created_at?: string
+          department?: string | null
+          full_name?: string | null
+          id: string
+          institution?: string | null
+        }
+        Update: {
+          created_at?: string
+          department?: string | null
+          full_name?: string | null
+          id?: string
+          institution?: string | null
+        }
+        Relationships: []
+      }
+      redesigns: {
+        Row: {
+          alignment_rationale: string | null
+          alignment_score: number
+          assessment_id: string
+          content_markdown: string
+          created_at: string
+          generation_ms: number | null
+          id: string
+          model_used: string | null
+          variant: Database["public"]["Enums"]["variant_type"]
+        }
+        Insert: {
+          alignment_rationale?: string | null
+          alignment_score: number
+          assessment_id: string
+          content_markdown: string
+          created_at?: string
+          generation_ms?: number | null
+          id?: string
+          model_used?: string | null
+          variant: Database["public"]["Enums"]["variant_type"]
+        }
+        Update: {
+          alignment_rationale?: string | null
+          alignment_score?: number
+          assessment_id?: string
+          content_markdown?: string
+          created_at?: string
+          generation_ms?: number | null
+          id?: string
+          model_used?: string | null
+          variant?: Database["public"]["Enums"]["variant_type"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "redesigns_assessment_id_fkey"
+            columns: ["assessment_id"]
+            isOneToOne: false
+            referencedRelation: "assessments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      waitlist: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          institution: string | null
+          role: string | null
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          institution?: string | null
+          role?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          institution?: string | null
+          role?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -23,7 +212,18 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      assessment_status: "draft" | "variants_generated" | "log_generated"
+      subject_area:
+        | "economics_business"
+        | "sciences"
+        | "engineering"
+        | "humanities_law"
+        | "health_sciences"
+        | "education"
+        | "agriculture"
+        | "computing"
+        | "other"
+      variant_type: "ai_assisted" | "ai_limited" | "ai_resistant"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +350,20 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      assessment_status: ["draft", "variants_generated", "log_generated"],
+      subject_area: [
+        "economics_business",
+        "sciences",
+        "engineering",
+        "humanities_law",
+        "health_sciences",
+        "education",
+        "agriculture",
+        "computing",
+        "other",
+      ],
+      variant_type: ["ai_assisted", "ai_limited", "ai_resistant"],
+    },
   },
 } as const
