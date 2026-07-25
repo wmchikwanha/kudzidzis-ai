@@ -14,6 +14,10 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedAssessmentsNewRouteImport } from './routes/_authenticated/assessments.new'
+import { Route as AuthenticatedAssessmentsIdResultsRouteImport } from './routes/_authenticated/assessments.$id.results'
+import { Route as AuthenticatedAssessmentsIdProcessingRouteImport } from './routes/_authenticated/assessments.$id.processing'
+import { Route as AuthenticatedAssessmentsIdLogRouteImport } from './routes/_authenticated/assessments.$id.log'
+import { Route as AuthenticatedAssessmentsIdExportRouteImport } from './routes/_authenticated/assessments.$id.export'
 import { Route as AuthenticatedAssessmentsIdAnonymiseRouteImport } from './routes/_authenticated/assessments.$id.anonymise'
 
 const AuthRoute = AuthRouteImport.update({
@@ -41,6 +45,30 @@ const AuthenticatedAssessmentsNewRoute =
     path: '/assessments/new',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAssessmentsIdResultsRoute =
+  AuthenticatedAssessmentsIdResultsRouteImport.update({
+    id: '/assessments/$id/results',
+    path: '/assessments/$id/results',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAssessmentsIdProcessingRoute =
+  AuthenticatedAssessmentsIdProcessingRouteImport.update({
+    id: '/assessments/$id/processing',
+    path: '/assessments/$id/processing',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAssessmentsIdLogRoute =
+  AuthenticatedAssessmentsIdLogRouteImport.update({
+    id: '/assessments/$id/log',
+    path: '/assessments/$id/log',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAssessmentsIdExportRoute =
+  AuthenticatedAssessmentsIdExportRouteImport.update({
+    id: '/assessments/$id/export',
+    path: '/assessments/$id/export',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAssessmentsIdAnonymiseRoute =
   AuthenticatedAssessmentsIdAnonymiseRouteImport.update({
     id: '/assessments/$id/anonymise',
@@ -54,6 +82,10 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/assessments/new': typeof AuthenticatedAssessmentsNewRoute
   '/assessments/$id/anonymise': typeof AuthenticatedAssessmentsIdAnonymiseRoute
+  '/assessments/$id/export': typeof AuthenticatedAssessmentsIdExportRoute
+  '/assessments/$id/log': typeof AuthenticatedAssessmentsIdLogRoute
+  '/assessments/$id/processing': typeof AuthenticatedAssessmentsIdProcessingRoute
+  '/assessments/$id/results': typeof AuthenticatedAssessmentsIdResultsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -61,6 +93,10 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/assessments/new': typeof AuthenticatedAssessmentsNewRoute
   '/assessments/$id/anonymise': typeof AuthenticatedAssessmentsIdAnonymiseRoute
+  '/assessments/$id/export': typeof AuthenticatedAssessmentsIdExportRoute
+  '/assessments/$id/log': typeof AuthenticatedAssessmentsIdLogRoute
+  '/assessments/$id/processing': typeof AuthenticatedAssessmentsIdProcessingRoute
+  '/assessments/$id/results': typeof AuthenticatedAssessmentsIdResultsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -70,6 +106,10 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/assessments/new': typeof AuthenticatedAssessmentsNewRoute
   '/_authenticated/assessments/$id/anonymise': typeof AuthenticatedAssessmentsIdAnonymiseRoute
+  '/_authenticated/assessments/$id/export': typeof AuthenticatedAssessmentsIdExportRoute
+  '/_authenticated/assessments/$id/log': typeof AuthenticatedAssessmentsIdLogRoute
+  '/_authenticated/assessments/$id/processing': typeof AuthenticatedAssessmentsIdProcessingRoute
+  '/_authenticated/assessments/$id/results': typeof AuthenticatedAssessmentsIdResultsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -79,6 +119,10 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/assessments/new'
     | '/assessments/$id/anonymise'
+    | '/assessments/$id/export'
+    | '/assessments/$id/log'
+    | '/assessments/$id/processing'
+    | '/assessments/$id/results'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -86,6 +130,10 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/assessments/new'
     | '/assessments/$id/anonymise'
+    | '/assessments/$id/export'
+    | '/assessments/$id/log'
+    | '/assessments/$id/processing'
+    | '/assessments/$id/results'
   id:
     | '__root__'
     | '/'
@@ -94,6 +142,10 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/assessments/new'
     | '/_authenticated/assessments/$id/anonymise'
+    | '/_authenticated/assessments/$id/export'
+    | '/_authenticated/assessments/$id/log'
+    | '/_authenticated/assessments/$id/processing'
+    | '/_authenticated/assessments/$id/results'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -139,6 +191,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAssessmentsNewRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/assessments/$id/results': {
+      id: '/_authenticated/assessments/$id/results'
+      path: '/assessments/$id/results'
+      fullPath: '/assessments/$id/results'
+      preLoaderRoute: typeof AuthenticatedAssessmentsIdResultsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/assessments/$id/processing': {
+      id: '/_authenticated/assessments/$id/processing'
+      path: '/assessments/$id/processing'
+      fullPath: '/assessments/$id/processing'
+      preLoaderRoute: typeof AuthenticatedAssessmentsIdProcessingRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/assessments/$id/log': {
+      id: '/_authenticated/assessments/$id/log'
+      path: '/assessments/$id/log'
+      fullPath: '/assessments/$id/log'
+      preLoaderRoute: typeof AuthenticatedAssessmentsIdLogRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/assessments/$id/export': {
+      id: '/_authenticated/assessments/$id/export'
+      path: '/assessments/$id/export'
+      fullPath: '/assessments/$id/export'
+      preLoaderRoute: typeof AuthenticatedAssessmentsIdExportRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/assessments/$id/anonymise': {
       id: '/_authenticated/assessments/$id/anonymise'
       path: '/assessments/$id/anonymise'
@@ -153,6 +233,10 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedAssessmentsNewRoute: typeof AuthenticatedAssessmentsNewRoute
   AuthenticatedAssessmentsIdAnonymiseRoute: typeof AuthenticatedAssessmentsIdAnonymiseRoute
+  AuthenticatedAssessmentsIdExportRoute: typeof AuthenticatedAssessmentsIdExportRoute
+  AuthenticatedAssessmentsIdLogRoute: typeof AuthenticatedAssessmentsIdLogRoute
+  AuthenticatedAssessmentsIdProcessingRoute: typeof AuthenticatedAssessmentsIdProcessingRoute
+  AuthenticatedAssessmentsIdResultsRoute: typeof AuthenticatedAssessmentsIdResultsRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -160,6 +244,12 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAssessmentsNewRoute: AuthenticatedAssessmentsNewRoute,
   AuthenticatedAssessmentsIdAnonymiseRoute:
     AuthenticatedAssessmentsIdAnonymiseRoute,
+  AuthenticatedAssessmentsIdExportRoute: AuthenticatedAssessmentsIdExportRoute,
+  AuthenticatedAssessmentsIdLogRoute: AuthenticatedAssessmentsIdLogRoute,
+  AuthenticatedAssessmentsIdProcessingRoute:
+    AuthenticatedAssessmentsIdProcessingRoute,
+  AuthenticatedAssessmentsIdResultsRoute:
+    AuthenticatedAssessmentsIdResultsRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
