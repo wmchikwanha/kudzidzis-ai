@@ -1,0 +1,16 @@
+INSERT INTO public.cultural_contexts (subject_area, western_pattern, zimbabwean_replacement, usage_note) VALUES
+('economics_business','New York Stock Exchange, Wall Street trading','Mbare Musika price formation; informal currency market premiums; ZSE small caps','Avoid unverifiable rate claims; use [VERIFY]'),
+('economics_business','Federal Reserve monetary policy','Reserve Bank of Zimbabwe policy; ZWG introduction context','Never state specific rates without [VERIFY]'),
+('economics_business','Amazon warehouse logistics','OK Zimbabwe and TM Pick n Pay distribution; tuckshop restocking via cross-border runners (omalayitsha)','Strong for supply chain and scale questions'),
+('economics_business','401(k) portfolios, index funds','Mukando (rotating savings clubs); burial societies; Old Mutual on the ZSE','Excellent for finance and risk topics'),
+('economics_business','Coca-Cola national campaigns','Mazoe and Cascade brand positioning; Econet vs NetOne bundle competition','Marketing and strategy courses'),
+('sciences','Amazon rainforest ecology','Miombo woodland; Eastern Highlands; Gonarezhou','Biology, ecology, environmental science'),
+('sciences','Standard kitchen chemistry examples','Matemba and mopane drying and rehydration for osmosis; fermentation of traditional grains','Verify biological accuracy per use'),
+('sciences','US grid examples','ZESA generation mix (Kariba, Hwange), solar inverter adoption during load shedding','Energy, physics, environmental units'),
+('engineering','Hoover Dam, US interstate systems','Kariba Dam wall rehabilitation; Hwange Units 7-8; Tokwe-Mukosi','Civil and electrical engineering'),
+('computing','Silicon Valley startups','Harare innovation hubs; EcoCash and USSD service design; OneMoney and InnBucks ecosystems','Emphasise low-bandwidth design constraints'),
+('humanities_law','US constitutional cases','Constitution of Zimbabwe (2013); SADC Tribunal history; ZIMRA customs disputes','Use only well-known cases; [VERIFY] anything specific'),
+('health_sciences','US hospital systems','Parirenyatwa and Sally Mugabe Central referral flows; village health worker programmes','Public health and nursing'),
+('agriculture','Iowa corn belt farming','Maize and rapoko systems in Chivi and Mwenezi; Pfumvudza/Intwasa plots; GMB marketing','Strong for agronomy and agribusiness'),
+('education','US school districts','Zimbabwe school clusters; the Heritage-Based Curriculum; School-Based Projects','Teacher-training and education courses'),
+('other','US baseball statistics','Premier Soccer League tables (Dynamos, Highlanders, CAPS United); ZIMSEC grade distributions','Statistics and maths: describe sports data generically, no fabricated results');
