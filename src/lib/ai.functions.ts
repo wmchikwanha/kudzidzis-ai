@@ -352,6 +352,8 @@ export const aiGenerate = createServerFn({ method: "POST" })
         subjectArea: p.subjectArea,
         original: p.originalText,
         lecturer: p.lecturer,
+        date: new Date().toISOString().slice(0, 10),
+        aiToolUsed: `KudzidzisAI via Lovable AI Gateway, model ${MODEL}`,
         variants: p.variants.map((v) => ({
           variant: v.variant,
           alignment: v.alignment_score,
@@ -369,13 +371,17 @@ export const aiGenerate = createServerFn({ method: "POST" })
     return {
       sections: {
         header: parsed.header ?? "Faculty AI Governance Log",
-        lecturer: parsed.lecturer ?? "",
+        identification: parsed.identification ?? parsed.lecturer ?? "",
         originalAssessment: parsed.originalAssessment ?? "",
         redesignRationale: parsed.redesignRationale ?? "",
         aiToolsConsidered: parsed.aiToolsConsidered ?? "",
         pedagogicalJustification: parsed.pedagogicalJustification ?? "",
         workforceAlignment: parsed.workforceAlignment ?? "",
         zimcheMapping: parsed.zimcheMapping ?? "[LECTURER TO CONFIRM ATTRIBUTES]",
+        integrityFairness: parsed.integrityFairness ?? "",
+        declaration:
+          parsed.declaration ??
+          "I confirm that the redesign described in this log reflects my professional judgement and that I take academic responsibility for this assessment.",
       },
       model_used: MODEL,
       generation_ms: r.ms,
