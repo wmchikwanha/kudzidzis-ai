@@ -144,13 +144,15 @@ function LogPage() {
       y += 12;
     };
 
-    write("Lecturer", doc.sections.lecturer);
-    write("Original Assessment", doc.sections.originalAssessment);
-    write("Redesign Rationale", doc.sections.redesignRationale);
-    write("AI Tools Considered", doc.sections.aiToolsConsidered);
-    write("Pedagogical Justification", doc.sections.pedagogicalJustification);
-    write("Workforce Alignment Reasoning", doc.sections.workforceAlignment);
-    write("ZIMCHE Graduate Attributes Mapping", doc.sections.zimcheMapping || "[LECTURER TO CONFIRM ATTRIBUTES]");
+    write("1. Identification", doc.sections.identification);
+    write("2. Original Assessment Summary", doc.sections.originalAssessment);
+    write("3. Redesign Rationale", doc.sections.redesignRationale);
+    write("4. AI Tools Considered and Used", doc.sections.aiToolsConsidered);
+    write("5. Pedagogical Justification", doc.sections.pedagogicalJustification);
+    write("6. Workforce Alignment Reasoning", doc.sections.workforceAlignment);
+    write("7. ZIMCHE Graduate Attributes Mapping", doc.sections.zimcheMapping || "[LECTURER TO CONFIRM ATTRIBUTES]");
+    write("8. Integrity and Fairness Considerations", doc.sections.integrityFairness);
+    write("9. Declaration", doc.sections.declaration);
 
     // Signature block
     if (y > pdf.internal.pageSize.getHeight() - 160) {
@@ -243,13 +245,15 @@ function LogPage() {
 
           {(
             [
-              ["Lecturer", doc.sections.lecturer],
-              ["Original Assessment", doc.sections.originalAssessment],
-              ["Redesign Rationale", doc.sections.redesignRationale],
-              ["AI Tools Considered", doc.sections.aiToolsConsidered],
-              ["Pedagogical Justification", doc.sections.pedagogicalJustification],
-              ["Workforce Alignment Reasoning", doc.sections.workforceAlignment],
-              ["ZIMCHE Graduate Attributes Mapping", doc.sections.zimcheMapping || "[LECTURER TO CONFIRM ATTRIBUTES]"],
+              ["1. Identification", doc.sections.identification],
+              ["2. Original Assessment Summary", doc.sections.originalAssessment],
+              ["3. Redesign Rationale", doc.sections.redesignRationale],
+              ["4. AI Tools Considered and Used", doc.sections.aiToolsConsidered],
+              ["5. Pedagogical Justification", doc.sections.pedagogicalJustification],
+              ["6. Workforce Alignment Reasoning", doc.sections.workforceAlignment],
+              ["7. ZIMCHE Graduate Attributes Mapping", doc.sections.zimcheMapping || "[LECTURER TO CONFIRM ATTRIBUTES]"],
+              ["8. Integrity and Fairness Considerations", doc.sections.integrityFairness],
+              ["9. Declaration", doc.sections.declaration],
             ] as const
           ).map(([h, b]) => (
             <section key={h}>
