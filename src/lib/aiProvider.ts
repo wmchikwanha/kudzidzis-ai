@@ -48,18 +48,36 @@ export interface LogDocument {
     aiToolsConsidered: string;
     pedagogicalJustification: string;
     workforceAlignment: string;
+    zimcheMapping: string;
   };
   raw: LogInput;
 }
 
 export interface Replacement { from: string; to: string; note?: string }
 
+// A "localised" replacement is only meaningful when the Western pattern was
+// genuinely swapped for a different Zimbabwean entity. Identity mappings and
+// mere acronym expansions (e.g. "NYSE → New York Stock Exchange") are dropped.
+function isRealReplacement(r: Replacement): boolean {
+  const from = (r.from ?? "").trim();
+  const to = (r.to ?? "").trim();
+  if (!from || !to) return false;
+  const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const a = norm(from);
+  const b = norm(to);
+  if (a === b) return false;
+  // acronym expansion in either direction
+  if (a.length <= 6 && b.includes(a)) return false;
+  if (b.length <= 6 && a.includes(b)) return false;
+  return true;
+}
+
 export function extractReplacements(md: string): Replacement[] {
   const m = md.match(/<!--REPLACEMENTS:([\s\S]*?)-->/);
   if (!m) return [];
   try {
     const parsed = JSON.parse(m[1]);
-    return Array.isArray(parsed) ? parsed : [];
+    return Array.isArray(parsed) ? (parsed as Replacement[]).filter(isRealReplacement) : [];
   } catch {
     return [];
   }
