@@ -150,6 +150,7 @@ function LogPage() {
     write("AI Tools Considered", doc.sections.aiToolsConsidered);
     write("Pedagogical Justification", doc.sections.pedagogicalJustification);
     write("Workforce Alignment Reasoning", doc.sections.workforceAlignment);
+    write("ZIMCHE Graduate Attributes Mapping", doc.sections.zimcheMapping || "[LECTURER TO CONFIRM ATTRIBUTES]");
 
     // Signature block
     if (y > pdf.internal.pageSize.getHeight() - 160) {
@@ -248,6 +249,7 @@ function LogPage() {
               ["AI Tools Considered", doc.sections.aiToolsConsidered],
               ["Pedagogical Justification", doc.sections.pedagogicalJustification],
               ["Workforce Alignment Reasoning", doc.sections.workforceAlignment],
+              ["ZIMCHE Graduate Attributes Mapping", doc.sections.zimcheMapping || "[LECTURER TO CONFIRM ATTRIBUTES]"],
             ] as const
           ).map(([h, b]) => (
             <section key={h}>
