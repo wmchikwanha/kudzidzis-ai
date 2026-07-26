@@ -308,7 +308,9 @@ export const aiGenerate = createServerFn({ method: "POST" })
             }
           }
 
-          const trailer = parseTrailer(workingMd);
+          // Pass 3 — E.5 workforce alignment scoring on the final text.
+          const scored = await scoreVariant(originalText, workingMd);
+
           // Persist replacements as an HTML-comment marker at the end of markdown so
           // downstream views (results cards, PDF) can render the "Localised" badge
           // without needing a schema migration.
@@ -316,10 +318,11 @@ export const aiGenerate = createServerFn({ method: "POST" })
 
           return {
             variant: kind,
-            content_markdown: trailer.markdown + marker,
-            alignment_score: trailer.score,
-            alignment_rationale: trailer.rationale,
-            generation_ms: pass1.ms + pass2.ms,
+            content_markdown: workingMd.trim() + marker,
+            alignment_score: scored.score,
+            alignment_rationale: scored.rationale,
+            alignment_criteria: scored.criteria,
+            generation_ms: pass1.ms + pass2.ms + scored.ms,
             model_used: MODEL,
             replacements,
           };
@@ -330,17 +333,13 @@ export const aiGenerate = createServerFn({ method: "POST" })
     }
 
     if (data.task === "alignment") {
-      const r = await chat(
-        `You score how well a redesigned university assessment aligns with AI-era workforce skills for the Zimbabwean context. Score five criteria out of 20 each: verification and source integrity, synthesis and judgement, embodied or practical competence, local contextualisation, and employability under real Zimbabwean constraints. Return STRICT JSON: {"score": <0-100 integer total>, "rationale": "<one sentence>"}. No prose outside JSON.\n\n${SCORING_DISCIPLINE}`,
-        `Original assessment:\n${data.payload.assessmentText}\n\nRedesigned variant:\n${data.payload.variantText}`,
-        { json: true },
-      );
-      const parsed = extractJson<{ score?: number; rationale?: string }>(r.text);
+      const scored = await scoreVariant(data.payload.assessmentText, data.payload.variantText);
       return {
-        score: typeof parsed?.score === "number" ? Math.max(0, Math.min(100, Math.round(parsed.score))) : 70,
-        rationale: parsed?.rationale ?? "Alignment inferred from redesign structure.",
+        score: scored.score,
+        criteria: scored.criteria,
+        rationale: scored.rationale,
         model_used: MODEL,
-        generation_ms: r.ms,
+        generation_ms: scored.ms,
       };
     }
 
