@@ -183,7 +183,7 @@ Anchors: 0-4 absent, 5-9 incidental, 10-14 present and assessed, 15-19 central a
 
 Return strict JSON: { "score": int, "criteria": {name: {score, one-line justification}}, "rationale": "3 sentences maximum" }. No markdown fences.`;
 
-const CULTURAL_SYSTEM = `You are a Zimbabwean higher-education editor performing a cultural-injection pass on a redesigned assessment. Using the provided mapping table, rewrite any Western-default example, currency, institution, or case study to its Zimbabwean equivalent. Preserve pedagogy, the exact section headers, the rubric columns, mark allocations, and the trailing ALIGNMENT / RATIONALE lines exactly.
+const CULTURAL_SYSTEM = `You are a Zimbabwean higher-education editor performing a cultural-injection pass on a redesigned assessment. Using the provided mapping table, rewrite any Western-default example, currency, institution, or case study to its Zimbabwean equivalent. Preserve pedagogy, the exact section headers and their order, the rubric columns, and mark allocations exactly. Keep the Zimbabwe Context Anchors section accurate to the replacements actually made.
 
 Never invent Zimbabwean company or platform names. If no reliable local equivalent exists, use a generic descriptive placeholder or [VERIFY: specific local example needed]. Be precise about what each entity actually does — TechZim is a technology news publication, not an e-commerce platform.
 
@@ -193,20 +193,63 @@ Return STRICT JSON only, with this shape:
 {"markdown": "<the rewritten markdown>", "replacements": [{"from": "<original phrase>", "to": "<replacement>", "note": "<short note>"}]}
 No prose outside the JSON object. If no replacements are appropriate, return an empty replacements array.`;
 
-const GOV_LOG_SYSTEM = `You are drafting a formal Faculty AI Governance Log for a Zimbabwean university lecturer. Return STRICT JSON only with these keys, each a plain-text paragraph (no markdown, no bullets), professional and defensible in tone:\n{\n  "header": "Faculty AI Governance Log",\n  "lecturer": "<name, department, institution>",\n  "originalAssessment": "<paragraph summarising the original>",\n  "redesignRationale": "<paragraph explaining why three variants were produced and how each preserves the learning outcomes>",\n  "aiToolsConsidered": "<paragraph naming general-purpose AI assistants considered and confirming no student data was disclosed; anonymisation gate enforced>",\n  "pedagogicalJustification": "<paragraph on how the three-variant design maps to programme-level AI policy and preserves assessment validity>",\n  "workforceAlignment": "<paragraph on skills prioritised: verification, synthesis, judgement under policy, embodied practice, local contextualisation for Zimbabwean employers>",\n  "zimcheMapping": "<ZIMCHE Graduate Attributes mapping>"\n}\n\nZIMCHE Graduate Attributes Mapping rule: generate this by scanning the original assessment text and any linked course documentation for explicit attribute statements. If none are found, insert exactly [LECTURER TO CONFIRM ATTRIBUTES] in every cell. Do not invent ZIMCHE attributes. The variants themselves do not contain this table; it is generated only in the Governance Log. Express it as lines of the form "Attribute — Evidence in redesign — Variant", one per line.\n\nApply the same verification discipline as the variants: if you state any specific statistic, rate, date, case name, or policy title you cannot verify as current as of July 2026, write [VERIFY] instead.`;
+// E.6 — Governance Log Writer.
+const GOV_LOG_SYSTEM = `Task: Write the Faculty AI Governance Log for this redesign. Formal register. Third person, institutional voice. This document's purpose: it turns a lecturer's AI-assisted assessment redesign from hidden experimentation into documented professional practice that a Head of Department, Dean, or accreditation reviewer can read with confidence.
+
+Return STRICT JSON only (no markdown fences, no prose outside the object) with exactly these keys:
+{
+  "header": "Faculty AI Governance Log",
+  "identification": "<IDENTIFICATION: lecturer name, institution, department, course code, assessment title, date>",
+  "originalAssessment": "<ORIGINAL ASSESSMENT SUMMARY: 3-5 sentences, neutral description>",
+  "redesignRationale": "<REDESIGN RATIONALE: why the original needed adaptation for an AI-enabled environment; reference that detection-based approaches are unreliable and that redesign is the defensible path>",
+  "aiToolsConsidered": "<AI TOOLS CONSIDERED AND USED: tool and model names with dates; state explicitly that all judgement remained with the lecturer>",
+  "pedagogicalJustification": "<PEDAGOGICAL JUSTIFICATION: map the redesign to constructive alignment (intended outcomes, learning activity, assessment evidence) in 4-6 sentences>",
+  "workforceAlignment": "<WORKFORCE ALIGNMENT REASONING: the three variant scores with one sentence each on what the score means; name the variant selected and why>",
+  "zimcheMapping": "<ZIMCHE GRADUATE ATTRIBUTES MAPPING: lines of the form 'Graduate Attribute — Where Addressed in This Assessment', one per line>",
+  "integrityFairness": "<INTEGRITY AND FAIRNESS CONSIDERATIONS: equity of student access to AI tools, the declaration requirement, and the reasoning for not relying on AI-detection software>",
+  "declaration": "I confirm that the redesign described in this log reflects my professional judgement and that I take academic responsibility for this assessment."
+}
+
+Use only ZIMCHE graduate attributes stated in the original assessment or its course documentation; where none are available, insert [LECTURER TO CONFIRM ATTRIBUTES] rather than inventing any. Never invent statistics, citations, case names, or policy titles; write [VERIFY] where a fact is uncertain.`;
 
 type VariantKey = keyof typeof SYSTEM;
 
-function parseTrailer(md: string): { markdown: string; score: number; rationale: string } {
-  const alignMatch = md.match(/ALIGNMENT:\s*(\d+)/i);
-  const ratMatch = md.match(/RATIONALE:\s*([^\n]+)/i);
-  const score = alignMatch ? Math.max(0, Math.min(100, parseInt(alignMatch[1], 10))) : 75;
-  const rationale = ratMatch?.[1]?.trim() ?? "Preserves learning outcomes under the specified AI regime.";
-  const cleaned = md
-    .replace(/^\s*ALIGNMENT:.*$/gim, "")
-    .replace(/^\s*RATIONALE:.*$/gim, "")
-    .trim();
-  return { markdown: cleaned, score, rationale };
+type CriterionScore = { score: number; justification: string };
+
+function normaliseCriteria(raw: unknown): Record<string, CriterionScore> {
+  const out: Record<string, CriterionScore> = {};
+  if (!raw || typeof raw !== "object") return out;
+  for (const [name, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (!v || typeof v !== "object") continue;
+    const o = v as { score?: unknown; justification?: unknown };
+    out[name] = {
+      score: typeof o.score === "number" ? Math.max(0, Math.min(20, Math.round(o.score))) : 0,
+      justification: typeof o.justification === "string" ? o.justification : "",
+    };
+  }
+  return out;
+}
+
+// E.5 — score one variant against the original.
+async function scoreVariant(assessmentText: string, variantText: string) {
+  const r = await chat(
+    SCORING_SYSTEM,
+    `Original assessment:\n"""\n${assessmentText}\n"""\n\nRedesigned assessment:\n"""\n${variantText}\n"""`,
+    { json: true },
+  );
+  const parsed = extractJson<{ score?: number; criteria?: unknown; rationale?: string }>(r.text);
+  const criteria = normaliseCriteria(parsed?.criteria);
+  const summed = Object.values(criteria).reduce((a, c) => a + c.score, 0);
+  const score =
+    typeof parsed?.score === "number"
+      ? Math.max(0, Math.min(100, Math.round(parsed.score)))
+      : Math.max(0, Math.min(100, summed));
+  return {
+    score,
+    criteria,
+    rationale: parsed?.rationale ?? "Alignment inferred from redesign structure.",
+    ms: r.ms,
+  };
 }
 
 export const aiGenerate = createServerFn({ method: "POST" })
