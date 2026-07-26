@@ -20,6 +20,7 @@ export interface VariantResult {
   alignment_rationale: string;
   generation_ms: number;
   model_used: string;
+  alignment_criteria?: Record<string, { score: number; justification: string }>;
 }
 
 export type VariantSet = VariantResult[];
@@ -27,6 +28,7 @@ export type VariantSet = VariantResult[];
 export interface AlignmentScore {
   score: number;
   rationale: string;
+  criteria?: Record<string, { score: number; justification: string }>;
 }
 
 export interface LogInput {
@@ -42,13 +44,15 @@ export interface LogDocument {
   generatedAt: string;
   sections: {
     header: string;
-    lecturer: string;
+    identification: string;
     originalAssessment: string;
     redesignRationale: string;
     aiToolsConsidered: string;
     pedagogicalJustification: string;
     workforceAlignment: string;
     zimcheMapping: string;
+    integrityFairness: string;
+    declaration: string;
   };
   raw: LogInput;
 }
@@ -119,7 +123,7 @@ export async function generateWorkforceAlignment(assessmentText: string, variant
     const res = (await aiGenerate({
       data: { task: "alignment", payload: { assessmentText, variantText } },
     })) as AlignmentScore;
-    return { score: res.score, rationale: res.rationale };
+    return { score: res.score, rationale: res.rationale, criteria: res.criteria };
   } catch (err) {
     toFriendly(err);
   }
