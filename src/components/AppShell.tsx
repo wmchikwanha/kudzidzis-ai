@@ -1,10 +1,21 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
+import { TourProvider, useTour } from "@/lib/tour";
+import { ProductTour } from "@/components/ProductTour";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
+  return (
+    <TourProvider>
+      <AppShellInner>{children}</AppShellInner>
+    </TourProvider>
+  );
+}
+
+function AppShellInner({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const qc = useQueryClient();
+  const { start } = useTour();
 
   async function signOut() {
     await qc.cancelQueries();
@@ -25,12 +36,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               Faculty AI Governance Workbench
             </span>
           </Link>
-          <button onClick={signOut} className="text-sm text-muted-foreground hover:text-primary">
-            Sign out
-          </button>
+          <div className="flex items-center gap-4">
+            <button onClick={start} className="text-sm text-muted-foreground hover:text-primary">
+              Take the tour
+            </button>
+            <button onClick={signOut} className="text-sm text-muted-foreground hover:text-primary">
+              Sign out
+            </button>
+          </div>
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-6 py-8">{children}</main>
+      <ProductTour />
     </div>
   );
 }
