@@ -175,7 +175,7 @@ function Landing() {
 
       <footer className="border-t border-border/70">
         <div className="mx-auto flex max-w-6xl flex-col justify-between gap-2 px-6 py-8 text-xs text-muted-foreground md:flex-row">
-          <div>© {new Date().getFullYear()} KudzidzisAI. Built for Zimbabwean tertiary education.</div>
+          <div>© {new Date().getFullYear()} KudzidzisAI. Built for Zimbabwean tertiary education. Developed by Walter C.</div>
           <div>Kudzidzisa · to teach.</div>
         </div>
       </footer>
