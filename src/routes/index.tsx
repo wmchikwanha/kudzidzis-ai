@@ -65,10 +65,10 @@ function Landing() {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
           <Wordmark />
           <div className="flex items-center gap-3">
-            <Link to="/auth" className="text-sm font-medium text-foreground hover:text-primary">
+            <Link to="/dashboard" className="text-sm font-medium text-foreground hover:text-primary">
               Sign in
             </Link>
-            <Link to="/auth">
+            <Link to="/dashboard">
               <Button size="sm">Get started</Button>
             </Link>
           </div>
@@ -92,7 +92,7 @@ function Landing() {
             put in front of your Dean.
           </p>
           <div className="mt-8 flex gap-3">
-            <Link to="/auth">
+            <Link to="/dashboard">
               <Button size="lg">Start a redesign</Button>
             </Link>
             <a href="#how" className="inline-flex items-center rounded-md border border-border px-4 py-2 text-sm font-medium hover:bg-secondary">
@@ -149,7 +149,7 @@ function Landing() {
               can try the cloud demo twin.
             </p>
             <div className="mt-4 flex gap-2">
-              <Link to="/auth"><Button size="sm">Try the demo</Button></Link>
+              <Link to="/dashboard"><Button size="sm">Try the demo</Button></Link>
               <button
                 onClick={() => setJoined(false)}
                 className="rounded-md border border-border px-3 py-1.5 text-sm text-muted-foreground hover:text-primary"
