@@ -65,11 +65,11 @@ function Landing() {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
           <Wordmark />
           <div className="flex items-center gap-3">
-            <Link to="/dashboard" className="text-sm font-medium text-foreground hover:text-primary">
-              Sign in
-            </Link>
+            <span className="hidden text-xs uppercase tracking-[0.18em] text-muted-foreground md:inline">
+              No sign-up needed
+            </span>
             <Link to="/dashboard">
-              <Button size="sm">Get started</Button>
+              <Button size="sm">Open the demo</Button>
             </Link>
           </div>
         </div>
