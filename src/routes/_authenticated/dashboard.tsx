@@ -7,6 +7,8 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { subjectLabel } from "@/lib/subjectAreas";
 import { format } from "date-fns";
+import { useEffect, useState } from "react";
+import { DEMO_ROLES, getDemoRole, setDemoRole, type DemoRoleId } from "@/lib/demoRole";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -25,6 +27,19 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 function Dashboard() {
+  const [role, setRole] = useState<DemoRoleId | null>(null);
+  const [roleReady, setRoleReady] = useState(false);
+
+  useEffect(() => {
+    setRole(getDemoRole());
+    setRoleReady(true);
+  }, []);
+
+  function chooseRole(id: DemoRoleId) {
+    setDemoRole(id);
+    setRole(id);
+  }
+
   const { data: assessments, isLoading } = useQuery({
     queryKey: ["assessments"],
     queryFn: async () => {
@@ -39,6 +54,33 @@ function Dashboard() {
 
   return (
     <AppShell>
+      {roleReady && !role && (
+        <Card className="mb-8 p-6">
+          <h2
+            className="text-xl text-primary"
+            style={{ fontFamily: "'Fraunces', serif", fontWeight: 600 }}
+          >
+            Choose your role to start testing
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            No account required — this is the cloud demo twin. Pick the lens you want to explore
+            the workbench through. You can change it later by resetting the demo.
+          </p>
+          <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
+            {DEMO_ROLES.map((r) => (
+              <button
+                key={r.id}
+                onClick={() => chooseRole(r.id)}
+                className="rounded-md border border-border p-4 text-left transition hover:border-primary/50 hover:bg-secondary"
+              >
+                <div className="text-sm font-semibold text-foreground">{r.label}</div>
+                <div className="mt-1 text-xs text-muted-foreground">{r.blurb}</div>
+              </button>
+            ))}
+          </div>
+        </Card>
+      )}
+
       <div className="mb-8 flex items-end justify-between">
         <div>
           <h1

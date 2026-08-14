@@ -3,6 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { TourProvider, useTour } from "@/lib/tour";
 import { ProductTour } from "@/components/ProductTour";
+import { useEffect, useState } from "react";
+import { getDemoRole, roleLabel, type DemoRoleId } from "@/lib/demoRole";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
@@ -16,12 +18,17 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { start } = useTour();
+  const [role, setRole] = useState<DemoRoleId | null>(null);
 
-  async function signOut() {
+  useEffect(() => {
+    setRole(getDemoRole());
+  }, []);
+
+  async function resetDemo() {
     await qc.cancelQueries();
     qc.clear();
     await supabase.auth.signOut();
-    navigate({ to: "/auth", replace: true });
+    navigate({ to: "/", replace: true });
   }
 
   return (
@@ -37,11 +44,16 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
             </span>
           </Link>
           <div className="flex items-center gap-4">
+            {role && (
+              <span className="hidden text-xs uppercase tracking-[0.16em] text-muted-foreground md:inline">
+                {roleLabel(role)}
+              </span>
+            )}
             <button onClick={start} className="text-sm text-muted-foreground hover:text-primary">
               Take the tour
             </button>
-            <button onClick={signOut} className="text-sm text-muted-foreground hover:text-primary">
-              Sign out
+            <button onClick={resetDemo} className="text-sm text-muted-foreground hover:text-primary">
+              Reset demo
             </button>
           </div>
         </div>
