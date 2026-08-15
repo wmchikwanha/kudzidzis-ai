@@ -6,7 +6,15 @@ import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import { scanText, redact, FLAG_LABELS, type Flag } from "@/lib/anonymise";
+import {
+  scanText,
+  redact,
+  FLAG_LABELS,
+  FLAG_ACTIONS,
+  CHECKLIST_KINDS,
+  type Flag,
+  type FlagKind,
+} from "@/lib/anonymise";
 import { StepIndicator } from "@/components/StepIndicator";
 import { toast } from "sonner";
 
@@ -38,6 +46,12 @@ function AnonymisePage() {
   }, [assessment?.original_text]);
 
   const flags = useMemo(() => scanText(text), [text]);
+
+  const counts = useMemo(() => {
+    const c = {} as Record<FlagKind, number>;
+    for (const f of flags) c[f.kind] = (c[f.kind] ?? 0) + 1;
+    return c;
+  }, [flags]);
 
   function removeFlag(f: Flag) {
     setText((t) => redact(t, f));
@@ -122,6 +136,42 @@ function AnonymisePage() {
         </Card>
 
         <div className="space-y-4">
+          <Card className="p-5">
+            <div className="text-sm font-medium">What to remove</div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {flags.length === 0
+                ? "Every check below is clear — nothing sensitive was detected."
+                : `${flags.length} item(s) still need attention before generation.`}
+            </p>
+            <ul className="mt-3 space-y-2.5">
+              {CHECKLIST_KINDS.map((kind) => {
+                const n = counts[kind] ?? 0;
+                return (
+                  <li key={kind} className="flex items-start gap-2 text-sm">
+                    <span
+                      aria-hidden
+                      className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
+                        n > 0
+                          ? "bg-accent text-accent-foreground"
+                          : "bg-primary/10 text-primary"
+                      }`}
+                    >
+                      {n > 0 ? n : "✓"}
+                    </span>
+                    <span>
+                      <span className={n > 0 ? "font-medium text-foreground" : "text-muted-foreground"}>
+                        {FLAG_LABELS[kind]}
+                      </span>
+                      {n > 0 && (
+                        <span className="block text-xs text-muted-foreground">{FLAG_ACTIONS[kind]}</span>
+                      )}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </Card>
+
           <Card className="p-5">
             <div className="text-sm font-medium">Detected identifiers</div>
             {flags.length === 0 ? (
