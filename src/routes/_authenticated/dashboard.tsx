@@ -8,7 +8,9 @@ import { Badge } from "@/components/ui/badge";
 import { subjectLabel } from "@/lib/subjectAreas";
 import { format } from "date-fns";
 import { useEffect, useState } from "react";
-import { DEMO_ROLES, getDemoRole, setDemoRole, type DemoRoleId } from "@/lib/demoRole";
+import { DEMO_ROLES, getDemoRole, roleLabel, setDemoRole, type DemoRoleId } from "@/lib/demoRole";
+import { AboutModal } from "@/components/AboutModal";
+import { SampleQuestions } from "@/components/SampleQuestions";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -24,6 +26,88 @@ const STATUS_LABEL: Record<string, string> = {
   draft: "Draft",
   variants_generated: "Variants generated",
   log_generated: "Log generated",
+};
+
+type RoleHome = {
+  heading: string;
+  intro: string;
+  primary: { label: string; to: string };
+  focus: { title: string; body: string }[];
+  showSamples: boolean;
+  listHeading: string;
+  listIntro: string;
+};
+
+const ROLE_HOME: Record<DemoRoleId, RoleHome> = {
+  lecturer: {
+    heading: "Redesign an assessment",
+    intro:
+      "Bring in a question, clear it through the privacy check, and get three defensible AI-era variants plus a governance log you can hand to your Dean.",
+    primary: { label: "+ New assessment", to: "/assessments/new" },
+    focus: [
+      {
+        title: "1. Bring in the question",
+        body: "Paste it, upload a PDF or DOCX, or take one of the sample questions below.",
+      },
+      {
+        title: "2. Clear the privacy gate",
+        body: "Student names, IDs, phone numbers and emails are flagged before anything leaves the browser.",
+      },
+      {
+        title: "3. Export to students",
+        body: "Variants come out as WhatsApp-ready chunks you can send straight to a class group.",
+      },
+    ],
+    showSamples: true,
+    listHeading: "Your assessments",
+    listIntro: "Everything you have redesigned in this demo session.",
+  },
+  dean: {
+    heading: "Review redesigns across your faculty",
+    intro:
+      "Read the rationale behind each redesign, check the workforce alignment score, and confirm every changed assessment carries a signed governance log.",
+    primary: { label: "Review an assessment", to: "/dashboard" },
+    focus: [
+      {
+        title: "Redesign rationale",
+        body: "Each assessment records why it changed and which AI-use condition was chosen.",
+      },
+      {
+        title: "Workforce alignment score",
+        body: "Five criteria scored out of 20 each, with a written justification per criterion.",
+      },
+      {
+        title: "Governance log",
+        body: "Nine numbered sections ending in a declaration — the document you sign off on.",
+      },
+    ],
+    showSamples: false,
+    listHeading: "Assessments awaiting your review",
+    listIntro: "Open one to read its rationale, scoring and governance log.",
+  },
+  qa: {
+    heading: "Audit the paper trail",
+    intro:
+      "Follow each redesign from original question to signed declaration: hashes, ZIMCHE graduate attribute mapping, and integrity and fairness reasoning.",
+    primary: { label: "Open an audit trail", to: "/dashboard" },
+    focus: [
+      {
+        title: "Document integrity",
+        body: "Every log is hashed with SHA-256 over a canonical form, so the filed PDF can be verified.",
+      },
+      {
+        title: "ZIMCHE mapping",
+        body: "Graduate attributes are mapped explicitly in the log and in the PDF export.",
+      },
+      {
+        title: "Integrity & fairness",
+        body: "Access, equity and academic integrity considerations are recorded, not assumed.",
+      },
+    ],
+    showSamples: false,
+    listHeading: "Records in this session",
+    listIntro: "Open a record to inspect its log, hash and declaration.",
+  },
 };
 
 function Dashboard() {
@@ -81,22 +165,58 @@ function Dashboard() {
         </Card>
       )}
 
-      <div className="mb-8 flex items-end justify-between">
-        <div>
-          <h1
-            className="text-3xl text-primary"
-            style={{ fontFamily: "'Fraunces', serif", fontWeight: 600 }}
-          >
-            Your assessments
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Redesign assessments for the AI era and generate governance logs.
-          </p>
-        </div>
-        <Link to="/assessments/new">
-          <Button>+ New assessment</Button>
-        </Link>
-      </div>
+      {role && (
+        <>
+          <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <div className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
+                {roleLabel(role)} view
+              </div>
+              <h1
+                className="mt-1 text-3xl text-primary"
+                style={{ fontFamily: "'Fraunces', serif", fontWeight: 600 }}
+              >
+                {ROLE_HOME[role].heading}
+              </h1>
+              <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+                {ROLE_HOME[role].intro}
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <AboutModal />
+              <Button variant="ghost" size="sm" onClick={() => setRole(null)}>
+                Switch role
+              </Button>
+              {role === "lecturer" && (
+                <Link to="/assessments/new">
+                  <Button>+ New assessment</Button>
+                </Link>
+              )}
+            </div>
+          </div>
+
+          <div className="mb-10 grid grid-cols-1 gap-3 md:grid-cols-3">
+            {ROLE_HOME[role].focus.map((f) => (
+              <Card key={f.title} className="p-5">
+                <div className="text-sm font-semibold text-foreground">{f.title}</div>
+                <p className="mt-1.5 text-xs text-muted-foreground">{f.body}</p>
+              </Card>
+            ))}
+          </div>
+
+          {ROLE_HOME[role].showSamples && <SampleQuestions />}
+
+          <div className="mb-4">
+            <h2
+              className="text-xl text-primary"
+              style={{ fontFamily: "'Fraunces', serif", fontWeight: 600 }}
+            >
+              {ROLE_HOME[role].listHeading}
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">{ROLE_HOME[role].listIntro}</p>
+          </div>
+        </>
+      )}
 
       {isLoading ? (
         <div className="text-sm text-muted-foreground">Loading…</div>
