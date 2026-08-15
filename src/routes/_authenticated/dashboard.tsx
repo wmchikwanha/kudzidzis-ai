@@ -221,8 +221,8 @@ function Dashboard() {
         </>
       )}
 
-      {role && (
-        {isLoading ? (
+      {role &&
+        (isLoading ? (
           <div className="text-sm text-muted-foreground">Loading…</div>
         ) : !assessments || assessments.length === 0 ? (
           <Card className="p-10 text-center">
@@ -269,8 +269,7 @@ function Dashboard() {
               </Link>
             ))}
           </div>
-        )}
-      )}
+        ))}
 
     </AppShell>
   );
