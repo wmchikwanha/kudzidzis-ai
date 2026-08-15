@@ -43,3 +43,18 @@ export const FLAG_LABELS: Record<FlagKind, string> = {
   national_id_zw: "National ID",
   student_code: "Possible student ID",
 };
+
+// What the lecturer should actually do about each kind of detection.
+export const FLAG_ACTIONS: Record<FlagKind, string> = {
+  email: "Remove the address, or replace it with a role such as “the course coordinator”.",
+  phone_zw: "Remove the number. If students need a contact, name the department instead.",
+  national_id_zw: "Remove the national ID entirely — it must never reach an AI service.",
+  student_code: "Remove the registration number, or replace it with “Student A”.",
+};
+
+export const CHECKLIST_KINDS: FlagKind[] = [
+  "student_code",
+  "national_id_zw",
+  "phone_zw",
+  "email",
+];

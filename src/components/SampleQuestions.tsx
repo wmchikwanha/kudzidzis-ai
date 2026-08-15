@@ -5,6 +5,16 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { SAMPLE_QUESTIONS, type SampleQuestion } from "@/lib/sampleQuestions";
 import { subjectLabel } from "@/lib/subjectAreas";
@@ -13,8 +23,17 @@ export function SampleQuestions() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [editing, setEditing] = useState<SampleQuestion | null>(null);
+  const [draftTitle, setDraftTitle] = useState("");
+  const [draftText, setDraftText] = useState("");
 
-  async function useSample(q: SampleQuestion) {
+  function openEditor(q: SampleQuestion) {
+    setEditing(q);
+    setDraftTitle(q.title);
+    setDraftText(q.originalText);
+  }
+
+  async function useSample(q: SampleQuestion, overrides?: { title?: string; originalText?: string }) {
     setBusyId(q.id);
     const { data: userRes } = await supabase.auth.getUser();
     if (!userRes.user) {
@@ -25,10 +44,10 @@ export function SampleQuestions() {
       .from("assessments")
       .insert({
         user_id: userRes.user.id,
-        title: q.title,
+        title: overrides?.title?.trim() || q.title,
         course_code: q.courseCode,
         subject_area: q.subjectArea,
-        original_text: q.originalText,
+        original_text: overrides?.originalText ?? q.originalText,
         source_file_name: null,
         status: "draft",
       })
@@ -37,6 +56,7 @@ export function SampleQuestions() {
     setBusyId(null);
     if (error || !data) return toast.error(error?.message ?? "Could not load sample");
     await queryClient.invalidateQueries({ queryKey: ["assessments"] });
+    setEditing(null);
     navigate({ to: "/assessments/$id/anonymise", params: { id: data.id } });
   }
 
@@ -66,13 +86,62 @@ export function SampleQuestions() {
               <span className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
                 {subjectLabel(q.subjectArea)}
               </span>
-              <Button size="sm" onClick={() => useSample(q)} disabled={busyId !== null}>
-                {busyId === q.id ? "Loading…" : "Use this"}
-              </Button>
+              <div className="flex gap-2">
+                <Button size="sm" variant="outline" onClick={() => openEditor(q)} disabled={busyId !== null}>
+                  Edit
+                </Button>
+                <Button size="sm" onClick={() => useSample(q)} disabled={busyId !== null}>
+                  {busyId === q.id ? "Loading…" : "Use this"}
+                </Button>
+              </div>
             </div>
           </Card>
         ))}
       </div>
+
+      <Dialog open={editing !== null} onOpenChange={(o) => !o && setEditing(null)}>
+        <DialogContent className="max-w-3xl">
+          <DialogHeader>
+            <DialogTitle>Tweak this question</DialogTitle>
+            <DialogDescription>
+              Edit the wording, marks or scenario, then generate the three AI-era variants from your
+              edited version. The original sample stays unchanged.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <label className="text-xs font-medium text-muted-foreground">Title</label>
+              <Input
+                value={draftTitle}
+                onChange={(e) => setDraftTitle(e.target.value)}
+                className="mt-1"
+              />
+            </div>
+            <div>
+              <label className="text-xs font-medium text-muted-foreground">Question text</label>
+              <Textarea
+                value={draftText}
+                onChange={(e) => setDraftText(e.target.value)}
+                rows={14}
+                className="mt-1 font-mono text-xs leading-6"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setEditing(null)}>
+              Cancel
+            </Button>
+            <Button
+              disabled={busyId !== null || draftText.trim().length < 20}
+              onClick={() =>
+                editing && useSample(editing, { title: draftTitle, originalText: draftText })
+              }
+            >
+              {busyId !== null ? "Working…" : "Save & regenerate variants"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }
