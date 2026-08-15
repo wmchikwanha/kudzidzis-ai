@@ -30,6 +30,10 @@ export function setDemoRole(role: DemoRoleId) {
   if (typeof window !== "undefined") window.localStorage.setItem(KEY, role);
 }
 
+export function clearDemoRole() {
+  if (typeof window !== "undefined") window.localStorage.removeItem(KEY);
+}
+
 export function roleLabel(role: DemoRoleId | null) {
   return DEMO_ROLES.find((r) => r.id === role)?.label ?? "";
 }
