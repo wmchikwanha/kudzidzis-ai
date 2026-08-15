@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { subjectLabel } from "@/lib/subjectAreas";
 import { format } from "date-fns";
 import { useEffect, useState } from "react";
-import { DEMO_ROLES, getDemoRole, roleLabel, setDemoRole, type DemoRoleId } from "@/lib/demoRole";
+import { DEMO_ROLES, clearDemoRole, getDemoRole, roleLabel, setDemoRole, type DemoRoleId } from "@/lib/demoRole";
 import { AboutModal } from "@/components/AboutModal";
 import { SampleQuestions } from "@/components/SampleQuestions";
 
@@ -184,7 +184,10 @@ function Dashboard() {
             </div>
             <div className="flex items-center gap-2">
               <AboutModal />
-              <Button variant="ghost" size="sm" onClick={() => setRole(null)}>
+              <Button variant="ghost" size="sm" onClick={() => {
+                  clearDemoRole();
+                  setRole(null);
+                }}>
                 Switch role
               </Button>
               {role === "lecturer" && (
@@ -218,50 +221,57 @@ function Dashboard() {
         </>
       )}
 
-      {isLoading ? (
-        <div className="text-sm text-muted-foreground">Loading…</div>
-      ) : !assessments || assessments.length === 0 ? (
-        <Card className="p-10 text-center">
-          <p className="text-sm font-medium text-foreground">
-            No assessments yet.
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Paste an exam question, redact any student identifiers, and we'll produce three defensible AI-era variants plus a formal governance log you can put in front of your Dean.
-          </p>
-          <div className="mt-4">
-            <Link to="/assessments/new">
-              <Button>+ New assessment</Button>
-            </Link>
+      {role && (
+        {isLoading ? (
+          <div className="text-sm text-muted-foreground">Loading…</div>
+        ) : !assessments || assessments.length === 0 ? (
+          <Card className="p-10 text-center">
+            <p className="text-sm font-medium text-foreground">
+              No assessments yet.
+            </p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {role === "lecturer"
+              ? "Paste an exam question, redact any student identifiers, and we'll produce three defensible AI-era variants plus a formal governance log you can put in front of your Dean."
+              : "Nothing has been redesigned in this demo session yet. Switch to the Lecturer view to create one from a sample question, then come back here to review it."}
+            </p>
+            {role === "lecturer" && (
+              <div className="mt-4">
+                <Link to="/assessments/new">
+                  <Button>+ New assessment</Button>
+                </Link>
+              </div>
+            )}
+          </Card>
+        ) : (
+          <div className="space-y-3">
+            {assessments.map((a) => (
+              <Link
+                key={a.id}
+                to="/assessments/$id/anonymise"
+                params={{ id: a.id }}
+              >
+                <Card className="flex items-center justify-between p-5 transition hover:border-primary/40">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-foreground">{a.title}</span>
+                      {a.course_code && (
+                        <span className="text-xs text-muted-foreground">· {a.course_code}</span>
+                      )}
+                    </div>
+                    <div className="mt-1 text-xs text-muted-foreground">
+                      {subjectLabel(a.subject_area)} · {format(new Date(a.created_at), "d MMM yyyy")}
+                    </div>
+                  </div>
+                  <Badge variant={a.status === "log_generated" ? "default" : "secondary"}>
+                    {STATUS_LABEL[a.status] ?? a.status}
+                  </Badge>
+                </Card>
+              </Link>
+            ))}
           </div>
-        </Card>
-      ) : (
-        <div className="space-y-3">
-          {assessments.map((a) => (
-            <Link
-              key={a.id}
-              to="/assessments/$id/anonymise"
-              params={{ id: a.id }}
-            >
-              <Card className="flex items-center justify-between p-5 transition hover:border-primary/40">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-medium text-foreground">{a.title}</span>
-                    {a.course_code && (
-                      <span className="text-xs text-muted-foreground">· {a.course_code}</span>
-                    )}
-                  </div>
-                  <div className="mt-1 text-xs text-muted-foreground">
-                    {subjectLabel(a.subject_area)} · {format(new Date(a.created_at), "d MMM yyyy")}
-                  </div>
-                </div>
-                <Badge variant={a.status === "log_generated" ? "default" : "secondary"}>
-                  {STATUS_LABEL[a.status] ?? a.status}
-                </Badge>
-              </Card>
-            </Link>
-          ))}
-        </div>
+        )}
       )}
+
     </AppShell>
   );
 }
