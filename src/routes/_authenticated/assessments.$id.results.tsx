@@ -87,6 +87,9 @@ function Results() {
           </h1>
         </div>
         <div className="flex gap-2">
+          <Link to="/assessments/$id/review" params={{ id }}>
+            <Button variant="outline">QA review</Button>
+          </Link>
           <Link to="/assessments/$id/log" params={{ id }}>
             <Button variant="outline">Governance Log →</Button>
           </Link>
