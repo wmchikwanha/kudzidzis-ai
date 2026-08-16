@@ -13,6 +13,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedAssessmentsNewRouteImport } from './routes/_authenticated/assessments.new'
+import { Route as AuthenticatedAssessmentsIdReviewRouteImport } from './routes/_authenticated/assessments.$id.review'
 import { Route as AuthenticatedAssessmentsIdResultsRouteImport } from './routes/_authenticated/assessments.$id.results'
 import { Route as AuthenticatedAssessmentsIdProcessingRouteImport } from './routes/_authenticated/assessments.$id.processing'
 import { Route as AuthenticatedAssessmentsIdLogRouteImport } from './routes/_authenticated/assessments.$id.log'
@@ -37,6 +38,12 @@ const AuthenticatedAssessmentsNewRoute =
   AuthenticatedAssessmentsNewRouteImport.update({
     id: '/assessments/new',
     path: '/assessments/new',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAssessmentsIdReviewRoute =
+  AuthenticatedAssessmentsIdReviewRouteImport.update({
+    id: '/assessments/$id/review',
+    path: '/assessments/$id/review',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedAssessmentsIdResultsRoute =
@@ -79,6 +86,7 @@ export interface FileRoutesByFullPath {
   '/assessments/$id/log': typeof AuthenticatedAssessmentsIdLogRoute
   '/assessments/$id/processing': typeof AuthenticatedAssessmentsIdProcessingRoute
   '/assessments/$id/results': typeof AuthenticatedAssessmentsIdResultsRoute
+  '/assessments/$id/review': typeof AuthenticatedAssessmentsIdReviewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -89,6 +97,7 @@ export interface FileRoutesByTo {
   '/assessments/$id/log': typeof AuthenticatedAssessmentsIdLogRoute
   '/assessments/$id/processing': typeof AuthenticatedAssessmentsIdProcessingRoute
   '/assessments/$id/results': typeof AuthenticatedAssessmentsIdResultsRoute
+  '/assessments/$id/review': typeof AuthenticatedAssessmentsIdReviewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -101,6 +110,7 @@ export interface FileRoutesById {
   '/_authenticated/assessments/$id/log': typeof AuthenticatedAssessmentsIdLogRoute
   '/_authenticated/assessments/$id/processing': typeof AuthenticatedAssessmentsIdProcessingRoute
   '/_authenticated/assessments/$id/results': typeof AuthenticatedAssessmentsIdResultsRoute
+  '/_authenticated/assessments/$id/review': typeof AuthenticatedAssessmentsIdReviewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -113,6 +123,7 @@ export interface FileRouteTypes {
     | '/assessments/$id/log'
     | '/assessments/$id/processing'
     | '/assessments/$id/results'
+    | '/assessments/$id/review'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -123,6 +134,7 @@ export interface FileRouteTypes {
     | '/assessments/$id/log'
     | '/assessments/$id/processing'
     | '/assessments/$id/results'
+    | '/assessments/$id/review'
   id:
     | '__root__'
     | '/'
@@ -134,6 +146,7 @@ export interface FileRouteTypes {
     | '/_authenticated/assessments/$id/log'
     | '/_authenticated/assessments/$id/processing'
     | '/_authenticated/assessments/$id/results'
+    | '/_authenticated/assessments/$id/review'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -169,6 +182,13 @@ declare module '@tanstack/react-router' {
       path: '/assessments/new'
       fullPath: '/assessments/new'
       preLoaderRoute: typeof AuthenticatedAssessmentsNewRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/assessments/$id/review': {
+      id: '/_authenticated/assessments/$id/review'
+      path: '/assessments/$id/review'
+      fullPath: '/assessments/$id/review'
+      preLoaderRoute: typeof AuthenticatedAssessmentsIdReviewRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/assessments/$id/results': {
@@ -217,6 +237,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAssessmentsIdLogRoute: typeof AuthenticatedAssessmentsIdLogRoute
   AuthenticatedAssessmentsIdProcessingRoute: typeof AuthenticatedAssessmentsIdProcessingRoute
   AuthenticatedAssessmentsIdResultsRoute: typeof AuthenticatedAssessmentsIdResultsRoute
+  AuthenticatedAssessmentsIdReviewRoute: typeof AuthenticatedAssessmentsIdReviewRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -230,6 +251,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedAssessmentsIdProcessingRoute,
   AuthenticatedAssessmentsIdResultsRoute:
     AuthenticatedAssessmentsIdResultsRoute,
+  AuthenticatedAssessmentsIdReviewRoute: AuthenticatedAssessmentsIdReviewRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

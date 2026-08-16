@@ -220,6 +220,24 @@ function LogPage() {
         <Button onClick={downloadPdf}>Download PDF</Button>
       </div>
 
+      <Card className="mb-6 border-primary/40 bg-primary/5 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="text-sm font-medium text-foreground">
+              Your Faculty AI Governance Log is ready
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Nine signed-off sections, hash{" "}
+              <span className="font-mono">{hash}</span> — download the PDF to file it or hand it to
+              your Dean.
+            </p>
+          </div>
+          <Button size="lg" onClick={downloadPdf}>
+            ⬇ Download Governance Log PDF
+          </Button>
+        </div>
+      </Card>
+
       <Card className="overflow-hidden p-0">
         <div className="bg-primary px-8 py-4 text-primary-foreground">
           <div className="text-[10px] uppercase tracking-[0.22em] opacity-80">KudzidzisAI · Faculty AI Governance Workbench</div>
