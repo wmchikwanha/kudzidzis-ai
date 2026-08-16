@@ -247,7 +247,7 @@ function Dashboard() {
             {assessments.map((a) => (
               <Link
                 key={a.id}
-                to="/assessments/$id/anonymise"
+                to={role === "lecturer" ? "/assessments/$id/anonymise" : "/assessments/$id/review"}
                 params={{ id: a.id }}
               >
                 <Card className="flex items-center justify-between p-5 transition hover:border-primary/40">
