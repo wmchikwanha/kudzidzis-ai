@@ -125,6 +125,16 @@ Never invent Zimbabwean company or platform names. Be precise about what each en
 
 Use ONLY the markdown section headers listed in your task, in that exact order, with no additions, omissions, or rewording. Marking Rubric tables must use exactly these columns: Criterion | Weight % | Distinction | Credit | Pass | Fail, with weights summing to 100.`;
 
+// The Judgement Trail Pack (Process Evidence Kit) — v2 novelty. Every variant
+// must specify the four artefacts, each tied to the capability it evidences.
+const TRAIL_SECTION = `## Judgement Trail Pack (Process Evidence)
+Specify, tailored to THIS task, the four artefacts the student submits with the final work. Use exactly these four sub-headings as bold lines, each followed by 1-2 sentences of task-specific instruction and the capability it evidences:
+**Draft history** (evidences metacognitive regulation)
+**AI prompts and outputs log** (evidences evaluative judgement of AI output)
+**Decision memo — tried, kept, discarded, why** (evidences critical thinking and ethical reasoning)
+**Feedback-response note** (evidences learning from feedback)
+End the section with one line beginning "Marker note:" stating what good process evidence looks like for this task and how long it should take to check per student. Never invent an artefact beyond these four.`;
+
 // E.2 / E.3 / E.4 — Variant tasks.
 const SYSTEM = {
   ai_assisted: `${PREAMBLE}
