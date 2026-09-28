@@ -125,6 +125,16 @@ Never invent Zimbabwean company or platform names. Be precise about what each en
 
 Use ONLY the markdown section headers listed in your task, in that exact order, with no additions, omissions, or rewording. Marking Rubric tables must use exactly these columns: Criterion | Weight % | Distinction | Credit | Pass | Fail, with weights summing to 100.`;
 
+// The Judgement Trail Pack (Process Evidence Kit) — v2 novelty. Every variant
+// must specify the four artefacts, each tied to the capability it evidences.
+const TRAIL_SECTION = `## Judgement Trail Pack (Process Evidence)
+Specify, tailored to THIS task, the four artefacts the student submits with the final work. Use exactly these four sub-headings as bold lines, each followed by 1-2 sentences of task-specific instruction and the capability it evidences:
+**Draft history** (evidences metacognitive regulation)
+**AI prompts and outputs log** (evidences evaluative judgement of AI output)
+**Decision memo — tried, kept, discarded, why** (evidences critical thinking and ethical reasoning)
+**Feedback-response note** (evidences learning from feedback)
+End the section with one line beginning "Marker note:" stating what good process evidence looks like for this task and how long it should take to check per student. Never invent an artefact beyond these four.`;
+
 // E.2 / E.3 / E.4 — Variant tasks.
 const SYSTEM = {
   ai_assisted: `${PREAMBLE}
@@ -137,6 +147,7 @@ Output exactly these markdown sections:
 ## Student-Facing Brief (full instructions, ready to paste to students)
 ## Required AI-Use Declaration (exact text students must append to submissions, listing tools used, prompts that mattered, and what they accepted or rejected from the output and why)
 ## Critical Evaluation Checkpoints (3-5 moments inside the task where students must interrogate, verify against sources, or compare AI output)
+${TRAIL_SECTION}
 ## Marking Rubric (table: Criterion | Weight % | Distinction | Credit | Pass | Fail; weights sum to 100)
 ## Lecturer Notes (why this tests durable skills; how to mark efficiently in a large class; common failure modes)
 ## Zimbabwe Context Anchors (list the local replacements made)`,
@@ -151,6 +162,7 @@ Output exactly these markdown sections:
 ## Student-Facing Brief (full instructions, ready to paste)
 ## Permitted-Use Rules (exact wording of what is allowed where, including the declaration students sign)
 ## Controlled-Conditions Protocol (practical steps for a venue with no invigilation software: paper drafts, supervised writing windows, version history checks, oral defence of written work)
+${TRAIL_SECTION}
 ## Marking Rubric (table as before, weights sum to 100)
 ## Lecturer Notes
 ## Zimbabwe Context Anchors`,
@@ -164,22 +176,31 @@ Output exactly these markdown sections:
 ## Assessment Design (the task itself: viva, demonstration, field task, workshop output, community-based task, or supervised practical)
 ## Authenticity Safeguards (process evidence required: drafts, logs, photographs of work in progress, short oral defence questions the lecturer can ask in under 3 minutes per student)
 ## Student-Facing Brief (full instructions, ready to paste)
+${TRAIL_SECTION}
 ## Marking Rubric (table as before, weights sum to 100)
 ## Feasibility Notes (how to run this with 50+ students, minimal venues, and students submitting evidence over WhatsApp where needed)
 ## Zimbabwe Context Anchors`,
 } as const;
 
-// E.5 — Workforce alignment scoring.
-const SCORING_SYSTEM = `Task: Score the redesigned assessment for how well it tests competencies that AI-enabled workplaces in 2027 will actually reward.
+// E.5 (v2) — Adaptive Capabilities & Employability Alignment scoring.
+// Version: scoring-v2 (2026-09). Retires scoring-v1 ("workforce alignment":
+// critical evaluation / verification / synthesis / contextual application /
+// communication) which is archived here for audit only.
+const SCORING_VERSION = "scoring-v2";
+const SCORING_SYSTEM = `Task: Score the redesigned assessment on Adaptive Capabilities & Employability Alignment — how well it develops and evidences the capabilities Zimbabwean graduates need in AI-enabled work, anchored to Heritage-based Education 5.0 (teaching, research, community engagement, innovation, industrialisation) and the NDS2 / Vision 2030 skills agenda.
 
 Score five criteria, 0-20 each, total 0-100:
-1. Critical evaluation of AI output (does the student have to judge machine output rather than accept it?)
-2. Verification and sourcing (does the student have to check claims against primary or local sources?)
-3. Synthesis across sources (does the student combine multiple inputs into original analysis?)
-4. Contextual application (does the student apply theory to a real, local, messy situation rather than a textbook abstraction?)
-5. Communication of judgement (does the student have to explain and defend their reasoning?)
+1. Evaluative judgement of AI output (must the student judge, correct or reject machine output rather than accept it?)
+2. Verification and sourcing (must the student check claims against primary or Zimbabwean sources — ZIMRA, RBZ, ZSE, NSSA, statutory instruments, institutional data?)
+3. Metacognitive regulation and process evidence (does the Judgement Trail Pack actually carry marks: draft history, AI prompts and outputs log, decision memo, feedback-response note?)
+4. Ethical reasoning and responsible AI practice (must the student reason about honest use, attribution, fairness and harm, consistent with academic misconduct regulations?)
+5. Contextual application to the Zimbabwean setting plus communication of professional judgement (is the task set in a real local context, and must the student explain and defend reasoning as a professional would?)
 
 Anchors: 0-4 absent, 5-9 incidental, 10-14 present and assessed, 15-19 central and rigorously assessed, 20 exemplary.
+
+Scoring discipline — be deliberately strict. A competent, well-made redesign lands between 50 and 80. Scores above 85 require exceptional, explicitly assessed evidence on every criterion. 100 is practically unreachable; never award it. Do not inflate to be encouraging.
+
+Every justification must quote or reference something actually present in the redesigned text — never generic praise. The justification for criterion 5 must name the specific NDS2 priority sector, professional body (for example ICAZ, PAAB, ZIE, Health Professions Authority) or Education 5.0 pillar the task speaks to, or state plainly that none is identifiable.
 
 Return strict JSON: { "score": int, "criteria": {name: {score, one-line justification}}, "rationale": "3 sentences maximum" }. No markdown fences.`;
 
