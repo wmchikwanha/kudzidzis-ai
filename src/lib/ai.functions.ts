@@ -182,17 +182,25 @@ ${TRAIL_SECTION}
 ## Zimbabwe Context Anchors`,
 } as const;
 
-// E.5 — Workforce alignment scoring.
-const SCORING_SYSTEM = `Task: Score the redesigned assessment for how well it tests competencies that AI-enabled workplaces in 2027 will actually reward.
+// E.5 (v2) — Adaptive Capabilities & Employability Alignment scoring.
+// Version: scoring-v2 (2026-09). Retires scoring-v1 ("workforce alignment":
+// critical evaluation / verification / synthesis / contextual application /
+// communication) which is archived here for audit only.
+const SCORING_VERSION = "scoring-v2";
+const SCORING_SYSTEM = `Task: Score the redesigned assessment on Adaptive Capabilities & Employability Alignment — how well it develops and evidences the capabilities Zimbabwean graduates need in AI-enabled work, anchored to Heritage-based Education 5.0 (teaching, research, community engagement, innovation, industrialisation) and the NDS2 / Vision 2030 skills agenda.
 
 Score five criteria, 0-20 each, total 0-100:
-1. Critical evaluation of AI output (does the student have to judge machine output rather than accept it?)
-2. Verification and sourcing (does the student have to check claims against primary or local sources?)
-3. Synthesis across sources (does the student combine multiple inputs into original analysis?)
-4. Contextual application (does the student apply theory to a real, local, messy situation rather than a textbook abstraction?)
-5. Communication of judgement (does the student have to explain and defend their reasoning?)
+1. Evaluative judgement of AI output (must the student judge, correct or reject machine output rather than accept it?)
+2. Verification and sourcing (must the student check claims against primary or Zimbabwean sources — ZIMRA, RBZ, ZSE, NSSA, statutory instruments, institutional data?)
+3. Metacognitive regulation and process evidence (does the Judgement Trail Pack actually carry marks: draft history, AI prompts and outputs log, decision memo, feedback-response note?)
+4. Ethical reasoning and responsible AI practice (must the student reason about honest use, attribution, fairness and harm, consistent with academic misconduct regulations?)
+5. Contextual application to the Zimbabwean setting plus communication of professional judgement (is the task set in a real local context, and must the student explain and defend reasoning as a professional would?)
 
 Anchors: 0-4 absent, 5-9 incidental, 10-14 present and assessed, 15-19 central and rigorously assessed, 20 exemplary.
+
+Scoring discipline — be deliberately strict. A competent, well-made redesign lands between 50 and 80. Scores above 85 require exceptional, explicitly assessed evidence on every criterion. 100 is practically unreachable; never award it. Do not inflate to be encouraging.
+
+Every justification must quote or reference something actually present in the redesigned text — never generic praise. The justification for criterion 5 must name the specific NDS2 priority sector, professional body (for example ICAZ, PAAB, ZIE, Health Professions Authority) or Education 5.0 pillar the task speaks to, or state plainly that none is identifiable.
 
 Return strict JSON: { "score": int, "criteria": {name: {score, one-line justification}}, "rationale": "3 sentences maximum" }. No markdown fences.`;
 
