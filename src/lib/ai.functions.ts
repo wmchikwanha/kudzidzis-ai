@@ -137,6 +137,7 @@ Output exactly these markdown sections:
 ## Student-Facing Brief (full instructions, ready to paste to students)
 ## Required AI-Use Declaration (exact text students must append to submissions, listing tools used, prompts that mattered, and what they accepted or rejected from the output and why)
 ## Critical Evaluation Checkpoints (3-5 moments inside the task where students must interrogate, verify against sources, or compare AI output)
+${TRAIL_SECTION}
 ## Marking Rubric (table: Criterion | Weight % | Distinction | Credit | Pass | Fail; weights sum to 100)
 ## Lecturer Notes (why this tests durable skills; how to mark efficiently in a large class; common failure modes)
 ## Zimbabwe Context Anchors (list the local replacements made)`,
@@ -151,6 +152,7 @@ Output exactly these markdown sections:
 ## Student-Facing Brief (full instructions, ready to paste)
 ## Permitted-Use Rules (exact wording of what is allowed where, including the declaration students sign)
 ## Controlled-Conditions Protocol (practical steps for a venue with no invigilation software: paper drafts, supervised writing windows, version history checks, oral defence of written work)
+${TRAIL_SECTION}
 ## Marking Rubric (table as before, weights sum to 100)
 ## Lecturer Notes
 ## Zimbabwe Context Anchors`,
@@ -164,6 +166,7 @@ Output exactly these markdown sections:
 ## Assessment Design (the task itself: viva, demonstration, field task, workshop output, community-based task, or supervised practical)
 ## Authenticity Safeguards (process evidence required: drafts, logs, photographs of work in progress, short oral defence questions the lecturer can ask in under 3 minutes per student)
 ## Student-Facing Brief (full instructions, ready to paste)
+${TRAIL_SECTION}
 ## Marking Rubric (table as before, weights sum to 100)
 ## Feasibility Notes (how to run this with 50+ students, minimal venues, and students submitting evidence over WhatsApp where needed)
 ## Zimbabwe Context Anchors`,
