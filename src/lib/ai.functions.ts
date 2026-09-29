@@ -269,6 +269,7 @@ async function scoreVariant(assessmentText: string, variantText: string) {
     score,
     criteria,
     rationale: parsed?.rationale ?? "Alignment inferred from redesign structure.",
+    scoringVersion: SCORING_VERSION,
     ms: r.ms,
   };
 }
