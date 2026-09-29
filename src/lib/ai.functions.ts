@@ -361,6 +361,7 @@ export const aiGenerate = createServerFn({ method: "POST" })
         score: scored.score,
         criteria: scored.criteria,
         rationale: scored.rationale,
+        scoring_version: scored.scoringVersion,
         model_used: MODEL,
         generation_ms: scored.ms,
       };
