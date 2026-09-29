@@ -344,6 +344,7 @@ export const aiGenerate = createServerFn({ method: "POST" })
             alignment_score: scored.score,
             alignment_rationale: scored.rationale,
             alignment_criteria: scored.criteria,
+            scoring_version: scored.scoringVersion,
             generation_ms: pass1.ms + pass2.ms + scored.ms,
             model_used: MODEL,
             replacements,
