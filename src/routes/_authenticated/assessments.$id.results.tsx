@@ -14,6 +14,7 @@ import {
   type VariantKind,
 } from "@/lib/aiProvider";
 import { StepIndicator } from "@/components/StepIndicator";
+import { JudgementTrailPack } from "@/components/JudgementTrailPack";
 import { toast } from "sonner";
 
 const LABEL: Record<VariantKind, string> = {
@@ -78,7 +79,7 @@ function Results() {
 
   return (
     <AppShell>
-      <StepIndicator current="variants" />
+      <StepIndicator current="judge" />
       <div className="mb-6 flex items-end justify-between">
         <div>
           <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Results</div>
@@ -130,6 +131,8 @@ function Results() {
                 </ul>
               </div>
             )}
+
+            <JudgementTrailPack variant={r.variant} assessmentTitle={data.assessment.title} />
 
             <div className={`mt-4 overflow-hidden text-sm prose-sm ${expanded[r.id] ? "" : "max-h-40"}`}>
               <div className="prose prose-sm max-w-none prose-headings:font-semibold prose-headings:text-primary">

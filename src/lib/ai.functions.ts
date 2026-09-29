@@ -269,6 +269,7 @@ async function scoreVariant(assessmentText: string, variantText: string) {
     score,
     criteria,
     rationale: parsed?.rationale ?? "Alignment inferred from redesign structure.",
+    scoringVersion: SCORING_VERSION,
     ms: r.ms,
   };
 }
@@ -343,6 +344,7 @@ export const aiGenerate = createServerFn({ method: "POST" })
             alignment_score: scored.score,
             alignment_rationale: scored.rationale,
             alignment_criteria: scored.criteria,
+            scoring_version: scored.scoringVersion,
             generation_ms: pass1.ms + pass2.ms + scored.ms,
             model_used: MODEL,
             replacements,
@@ -359,6 +361,7 @@ export const aiGenerate = createServerFn({ method: "POST" })
         score: scored.score,
         criteria: scored.criteria,
         rationale: scored.rationale,
+        scoring_version: scored.scoringVersion,
         model_used: MODEL,
         generation_ms: scored.ms,
       };
