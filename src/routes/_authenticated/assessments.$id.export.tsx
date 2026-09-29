@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toWhatsappChunks, stripMarkdown } from "@/lib/whatsapp";
 import { stripReplacementMarker } from "@/lib/aiProvider";
 import { StepIndicator } from "@/components/StepIndicator";
+import { trailPackMarkdown, downloadText } from "@/lib/judgementTrail";
 import type { Database } from "@/integrations/supabase/types";
 import { toast } from "sonner";
 
@@ -54,6 +55,36 @@ function ExportPage() {
           Plain text sized for WhatsApp. Auto-split into messages if longer than 1,500 characters.
         </p>
       </div>
+
+      <Card className="mb-6 border-primary/30 bg-primary/5 p-4">
+        <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
+          Judgement Trail Pack · student templates
+        </div>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Send these four one-page templates with the assessment: draft history, AI prompts and outputs log,
+          decision memo, and feedback-response note. Plain text, so they paste straight into WhatsApp.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Button
+            size="sm"
+            onClick={() =>
+              downloadText(`judgement-trail-${chosen}.txt`, trailPackMarkdown(chosen, "this assessment"))
+            }
+          >
+            Download templates
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              navigator.clipboard.writeText(trailPackMarkdown(chosen, "this assessment"));
+              toast.success("Templates copied");
+            }}
+          >
+            Copy templates
+          </Button>
+        </div>
+      </Card>
 
       <div className="mb-4 max-w-xs">
         <Select value={chosen} onValueChange={(v) => setChosen(v as Variant)}>
