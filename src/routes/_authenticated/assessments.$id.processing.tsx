@@ -78,7 +78,7 @@ function Processing() {
 
   return (
     <AppShell>
-      <StepIndicator current="variants" />
+      <StepIndicator current="assay" />
       <h1 className="text-3xl text-primary" style={{ fontFamily: "'Fraunces', serif", fontWeight: 600 }}>
         Redesigning your assessment
       </h1>
