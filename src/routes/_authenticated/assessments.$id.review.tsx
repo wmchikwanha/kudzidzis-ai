@@ -4,6 +4,7 @@ import ReactMarkdown from "react-markdown";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
 import { StepIndicator } from "@/components/StepIndicator";
+import { zimcheGaps } from "@/lib/zimcheMapping";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -49,7 +50,7 @@ function ReviewPage() {
         supabase.from("redesigns").select("*").eq("assessment_id", id).order("variant"),
         supabase
           .from("governance_logs")
-          .select("id, document_hash, created_at")
+          .select("id, document_hash, created_at, log_json")
           .eq("assessment_id", id)
           .order("created_at", { ascending: false }),
       ]);
@@ -68,6 +69,9 @@ function ReviewPage() {
 
   const flags = scanText(data.assessment.original_text ?? "");
   const log = data.logs[0];
+  const zGaps = zimcheGaps(
+    (log?.log_json as { sections?: { zimcheMapping?: string } } | undefined)?.sections?.zimcheMapping,
+  );
   const lowScore = data.redesigns.find((r) => (r.alignment_score ?? 0) < 50);
 
   const checks = [
@@ -97,6 +101,15 @@ function ReviewPage() {
       detail: log
         ? `Hash ${String(log.document_hash).slice(0, 12)}…`
         : "No governance log generated yet.",
+    },
+    {
+      label: "ZIMCHE graduate attributes mapped",
+      ok: Boolean(log) && zGaps.length === 0,
+      detail: !log
+        ? "Generate the governance log to check section 7."
+        : zGaps.length === 0
+          ? "Section 7 links each attribute to a specific part of the assessment."
+          : `Gaps: ${zGaps.join(" ")} Regenerate the log or complete section 7 before release.`,
     },
   ];
 
