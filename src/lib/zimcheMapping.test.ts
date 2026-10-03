@@ -16,3 +16,10 @@ describe("ZIMCHE mapping gaps", () => {
     expect(cleanZimcheMapping("Attribute — Where Addressed in This Assessment")).toBe("[LECTURER TO CONFIRM ATTRIBUTES]");
   });
 });
+
+describe("ZIMCHE mapping cleanup", () => {
+  it("drops a stray placeholder line ahead of real attributes", () => {
+    const t = "[LECTURER TO CONFIRM ATTRIBUTES]\nA — task one\nB — task two\nC — task three";
+    expect(zimcheGaps(cleanZimcheMapping(t))).toEqual([]);
+  });
+});

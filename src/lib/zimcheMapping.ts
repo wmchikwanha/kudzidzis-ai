@@ -20,5 +20,8 @@ export function zimcheGaps(text: string | null | undefined): string[] {
 export function cleanZimcheMapping(raw: unknown): string {
   const t = typeof raw === "string" ? raw.trim() : "";
   if (!t || /^<.*>$/s.test(t) || /Where Addressed in This Assessment/i.test(t)) return PLACEHOLDER;
-  return t;
+  // Drop stray placeholder lines when real mapping lines are also present.
+  const lines = t.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+  const real = lines.filter((l) => !/\[LECTURER TO CONFIRM/i.test(l));
+  return real.length > 0 ? real.join("\n") : PLACEHOLDER;
 }
