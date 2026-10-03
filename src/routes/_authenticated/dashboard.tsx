@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 import { DEMO_ROLES, clearDemoRole, getDemoRole, roleLabel, setDemoRole, type DemoRoleId } from "@/lib/demoRole";
 import { AboutModal } from "@/components/AboutModal";
 import { SampleQuestions } from "@/components/SampleQuestions";
+import { StepIndicator } from "@/components/StepIndicator";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -167,6 +168,7 @@ function Dashboard() {
 
       {role && (
         <>
+          <StepIndicator assessmentId={assessments?.[0]?.id} />
           <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
             <div>
               <div className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">

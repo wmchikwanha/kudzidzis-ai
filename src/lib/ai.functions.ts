@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import { cleanZimcheMapping } from "./zimcheMapping";
 
 // The single AI choke point. All model calls go through this server fn so
 // components/pages never see the gateway key and every payload is scanned for
@@ -226,7 +227,7 @@ Return STRICT JSON only (no markdown fences, no prose outside the object) with e
   "aiToolsConsidered": "<AI TOOLS CONSIDERED AND USED: tool and model names with dates; state explicitly that all judgement remained with the lecturer>",
   "pedagogicalJustification": "<PEDAGOGICAL JUSTIFICATION: map the redesign to constructive alignment (intended outcomes, learning activity, assessment evidence) in 4-6 sentences>",
   "workforceAlignment": "<WORKFORCE ALIGNMENT REASONING: the three variant scores with one sentence each on what the score means; name the variant selected and why>",
-  "zimcheMapping": "<ZIMCHE GRADUATE ATTRIBUTES MAPPING: lines of the form 'Graduate Attribute — Where Addressed in This Assessment', one per line>",
+  "zimcheMapping": "<ZIMCHE GRADUATE ATTRIBUTES MAPPING: 3-6 lines, one per line, each 'Attribute name — the specific task, rubric criterion or Judgement Trail artefact in the selected variant that develops it'. Use attributes such as critical thinking and problem solving, communication, ethical and professional conduct, digital literacy, research and information literacy, Heritage-based innovation (Education 5.0). Do NOT write the words 'Where Addressed in This Assessment'; write real content. Tag the attribute list [VERIFY] against the current ZIMCHE framework.>",
   "integrityFairness": "<INTEGRITY AND FAIRNESS CONSIDERATIONS: equity of student access to AI tools, the declaration requirement, and the reasoning for not relying on AI-detection software>",
   "declaration": "I confirm that the redesign described in this log reflects my professional judgement and that I take academic responsibility for this assessment."
 }
@@ -401,7 +402,7 @@ export const aiGenerate = createServerFn({ method: "POST" })
         aiToolsConsidered: parsed.aiToolsConsidered ?? "",
         pedagogicalJustification: parsed.pedagogicalJustification ?? "",
         workforceAlignment: parsed.workforceAlignment ?? "",
-        zimcheMapping: parsed.zimcheMapping ?? "[LECTURER TO CONFIRM ATTRIBUTES]",
+        zimcheMapping: cleanZimcheMapping(parsed.zimcheMapping),
         integrityFairness: parsed.integrityFairness ?? "",
         declaration:
           parsed.declaration ??
