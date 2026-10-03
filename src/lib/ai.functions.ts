@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import { cleanZimcheMapping } from "./zimcheMapping";
 
 // The single AI choke point. All model calls go through this server fn so
 // components/pages never see the gateway key and every payload is scanned for
