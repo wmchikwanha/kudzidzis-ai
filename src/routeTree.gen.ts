@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedZimcheRouteImport } from './routes/_authenticated/zimche'
 import { Route as AuthenticatedAssessmentsNewRouteImport } from './routes/_authenticated/assessments.new'
 import { Route as AuthenticatedAssessmentsIdAnonymiseRouteImport } from './routes/_authenticated/assessments.$id.anonymise'
 import { Route as AuthenticatedAssessmentsIdExportRouteImport } from './routes/_authenticated/assessments.$id.export'
@@ -38,6 +39,11 @@ const HelpRoute = HelpRouteImport.update({
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedZimcheRoute = AuthenticatedZimcheRouteImport.update({
+  id: '/zimche',
+  path: '/zimche',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedAssessmentsNewRoute =
@@ -87,6 +93,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/help': typeof HelpRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/zimche': typeof AuthenticatedZimcheRoute
   '/assessments/new': typeof AuthenticatedAssessmentsNewRoute
   '/assessments/$id/anonymise': typeof AuthenticatedAssessmentsIdAnonymiseRoute
   '/assessments/$id/export': typeof AuthenticatedAssessmentsIdExportRoute
@@ -99,6 +106,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/help': typeof HelpRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/zimche': typeof AuthenticatedZimcheRoute
   '/assessments/new': typeof AuthenticatedAssessmentsNewRoute
   '/assessments/$id/anonymise': typeof AuthenticatedAssessmentsIdAnonymiseRoute
   '/assessments/$id/export': typeof AuthenticatedAssessmentsIdExportRoute
@@ -113,6 +121,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/help': typeof HelpRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/zimche': typeof AuthenticatedZimcheRoute
   '/_authenticated/assessments/new': typeof AuthenticatedAssessmentsNewRoute
   '/_authenticated/assessments/$id/anonymise': typeof AuthenticatedAssessmentsIdAnonymiseRoute
   '/_authenticated/assessments/$id/export': typeof AuthenticatedAssessmentsIdExportRoute
@@ -127,6 +136,7 @@ export interface FileRouteTypes {
     | '/'
     | '/help'
     | '/dashboard'
+    | '/zimche'
     | '/assessments/new'
     | '/assessments/$id/anonymise'
     | '/assessments/$id/export'
@@ -139,6 +149,7 @@ export interface FileRouteTypes {
     | '/'
     | '/help'
     | '/dashboard'
+    | '/zimche'
     | '/assessments/new'
     | '/assessments/$id/anonymise'
     | '/assessments/$id/export'
@@ -152,6 +163,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/help'
     | '/_authenticated/dashboard'
+    | '/_authenticated/zimche'
     | '/_authenticated/assessments/new'
     | '/_authenticated/assessments/$id/anonymise'
     | '/_authenticated/assessments/$id/export'
@@ -195,6 +207,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/zimche': {
+      id: '/_authenticated/zimche'
+      path: '/zimche'
+      fullPath: '/zimche'
+      preLoaderRoute: typeof AuthenticatedZimcheRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/assessments/new': {
@@ -251,6 +270,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedZimcheRoute: typeof AuthenticatedZimcheRoute
   AuthenticatedAssessmentsNewRoute: typeof AuthenticatedAssessmentsNewRoute
   AuthenticatedAssessmentsIdAnonymiseRoute: typeof AuthenticatedAssessmentsIdAnonymiseRoute
   AuthenticatedAssessmentsIdExportRoute: typeof AuthenticatedAssessmentsIdExportRoute
@@ -262,6 +282,7 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedZimcheRoute: AuthenticatedZimcheRoute,
   AuthenticatedAssessmentsNewRoute: AuthenticatedAssessmentsNewRoute,
   AuthenticatedAssessmentsIdAnonymiseRoute:
     AuthenticatedAssessmentsIdAnonymiseRoute,
