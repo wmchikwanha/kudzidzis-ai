@@ -52,6 +52,9 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
             <button onClick={start} className="text-sm text-muted-foreground hover:text-primary">
               Take the tour
             </button>
+            <Link to="/zimche" className="text-sm text-muted-foreground hover:text-primary">
+              ZIMCHE tracker
+            </Link>
             <Link to="/help" className="text-sm text-muted-foreground hover:text-primary">
               Help
             </Link>

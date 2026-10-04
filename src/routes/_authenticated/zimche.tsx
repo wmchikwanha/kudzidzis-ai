@@ -1,0 +1,110 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { AppShell } from "@/components/AppShell";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { ZIMCHE_ATTRIBUTES, coveredAttributes } from "@/lib/zimcheMapping";
+
+export const Route = createFileRoute("/_authenticated/zimche")({
+  head: () => ({
+    meta: [
+      { title: "ZIMCHE gap tracker — KudzidzisAI" },
+      { name: "description", content: "See which ZIMCHE graduate attributes your redesigned assessments cover and which they still miss." },
+      { property: "og:title", content: "ZIMCHE gap tracker — KudzidzisAI" },
+      { property: "og:description", content: "Graduate attribute coverage across every governance log." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: ZimcheTracker,
+});
+
+function ZimcheTracker() {
+  const { data, isLoading } = useQuery({
+    queryKey: ["zimche-tracker"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("governance_logs")
+        .select("assessment_id, created_at, log_json, assessments(title, course_code)")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      // Latest log per assessment only.
+      const seen = new Set<string>();
+      return (data ?? [])
+        .filter((l) => (seen.has(l.assessment_id) ? false : (seen.add(l.assessment_id), true)))
+        .map((l) => ({
+          id: l.assessment_id,
+          title: (l.assessments as { title?: string } | null)?.title ?? "Untitled",
+          course: (l.assessments as { course_code?: string | null } | null)?.course_code ?? "",
+          covered: coveredAttributes(
+            (l.log_json as { sections?: { zimcheMapping?: string } } | null)?.sections?.zimcheMapping,
+          ),
+        }));
+    },
+  });
+
+  const rows = data ?? [];
+  const total = rows.length;
+
+  return (
+    <AppShell>
+      <div className="mb-6">
+        <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Quality assurance</div>
+        <h1 className="text-3xl text-primary" style={{ fontFamily: "'Fraunces', serif", fontWeight: 600 }}>
+          ZIMCHE gap tracker
+        </h1>
+        <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+          Every graduate attribute, and how many of your filed governance logs map it. Core attributes
+          must appear in every log before QA will clear it for export. Attribute list [VERIFY] against
+          the current ZIMCHE framework.
+        </p>
+      </div>
+
+      {isLoading ? (
+        <div className="text-sm text-muted-foreground">Loading…</div>
+      ) : total === 0 ? (
+        <Card className="p-8 text-center text-sm text-muted-foreground">
+          No governance logs yet. Generate one from the dashboard and its attributes will appear here.
+        </Card>
+      ) : (
+        <div className="space-y-3">
+          {ZIMCHE_ATTRIBUTES.map((a) => {
+            const hit = rows.filter((r) => r.covered.has(a.id));
+            const missing = rows.filter((r) => !r.covered.has(a.id));
+            const pct = Math.round((hit.length / total) * 100);
+            return (
+              <Card key={a.id} className="p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="font-medium text-foreground">{a.name}</span>
+                    {a.core && <Badge variant="secondary">Core</Badge>}
+                  </div>
+                  <span className="text-sm text-muted-foreground">
+                    {hit.length} of {total} assessments · {pct}%
+                  </span>
+                </div>
+                <Progress value={pct} className="mt-3" />
+                {missing.length > 0 && (
+                  <div className="mt-3 text-xs text-muted-foreground">
+                    Missing in:{" "}
+                    {missing.map((m, i) => (
+                      <span key={m.id}>
+                        {i > 0 && ", "}
+                        <Link to="/assessments/$id/review" params={{ id: m.id }} className="text-primary hover:underline">
+                          {m.title}
+                          {m.course ? ` (${m.course})` : ""}
+                        </Link>
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </Card>
+            );
+          })}
+        </div>
+      )}
+    </AppShell>
+  );
+}
