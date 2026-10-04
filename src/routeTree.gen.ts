@@ -9,35 +9,41 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as HelpRouteImport } from './routes/help'
-import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as HelpRouteImport } from './routes/help'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedZimcheRouteImport } from './routes/_authenticated/zimche'
 import { Route as AuthenticatedAssessmentsNewRouteImport } from './routes/_authenticated/assessments.new'
-import { Route as AuthenticatedAssessmentsIdReviewRouteImport } from './routes/_authenticated/assessments.$id.review'
-import { Route as AuthenticatedAssessmentsIdResultsRouteImport } from './routes/_authenticated/assessments.$id.results'
-import { Route as AuthenticatedAssessmentsIdProcessingRouteImport } from './routes/_authenticated/assessments.$id.processing'
-import { Route as AuthenticatedAssessmentsIdLogRouteImport } from './routes/_authenticated/assessments.$id.log'
-import { Route as AuthenticatedAssessmentsIdExportRouteImport } from './routes/_authenticated/assessments.$id.export'
 import { Route as AuthenticatedAssessmentsIdAnonymiseRouteImport } from './routes/_authenticated/assessments.$id.anonymise'
+import { Route as AuthenticatedAssessmentsIdExportRouteImport } from './routes/_authenticated/assessments.$id.export'
+import { Route as AuthenticatedAssessmentsIdLogRouteImport } from './routes/_authenticated/assessments.$id.log'
+import { Route as AuthenticatedAssessmentsIdProcessingRouteImport } from './routes/_authenticated/assessments.$id.processing'
+import { Route as AuthenticatedAssessmentsIdResultsRouteImport } from './routes/_authenticated/assessments.$id.results'
+import { Route as AuthenticatedAssessmentsIdReviewRouteImport } from './routes/_authenticated/assessments.$id.review'
 
-const HelpRoute = HelpRouteImport.update({
-  id: '/help',
-  path: '/help',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const HelpRoute = HelpRouteImport.update({
+  id: '/help',
+  path: '/help',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedZimcheRoute = AuthenticatedZimcheRouteImport.update({
+  id: '/zimche',
+  path: '/zimche',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedAssessmentsNewRoute =
@@ -46,28 +52,10 @@ const AuthenticatedAssessmentsNewRoute =
     path: '/assessments/new',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedAssessmentsIdReviewRoute =
-  AuthenticatedAssessmentsIdReviewRouteImport.update({
-    id: '/assessments/$id/review',
-    path: '/assessments/$id/review',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAssessmentsIdResultsRoute =
-  AuthenticatedAssessmentsIdResultsRouteImport.update({
-    id: '/assessments/$id/results',
-    path: '/assessments/$id/results',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAssessmentsIdProcessingRoute =
-  AuthenticatedAssessmentsIdProcessingRouteImport.update({
-    id: '/assessments/$id/processing',
-    path: '/assessments/$id/processing',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAssessmentsIdLogRoute =
-  AuthenticatedAssessmentsIdLogRouteImport.update({
-    id: '/assessments/$id/log',
-    path: '/assessments/$id/log',
+const AuthenticatedAssessmentsIdAnonymiseRoute =
+  AuthenticatedAssessmentsIdAnonymiseRouteImport.update({
+    id: '/assessments/$id/anonymise',
+    path: '/assessments/$id/anonymise',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedAssessmentsIdExportRoute =
@@ -76,10 +64,28 @@ const AuthenticatedAssessmentsIdExportRoute =
     path: '/assessments/$id/export',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedAssessmentsIdAnonymiseRoute =
-  AuthenticatedAssessmentsIdAnonymiseRouteImport.update({
-    id: '/assessments/$id/anonymise',
-    path: '/assessments/$id/anonymise',
+const AuthenticatedAssessmentsIdLogRoute =
+  AuthenticatedAssessmentsIdLogRouteImport.update({
+    id: '/assessments/$id/log',
+    path: '/assessments/$id/log',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAssessmentsIdProcessingRoute =
+  AuthenticatedAssessmentsIdProcessingRouteImport.update({
+    id: '/assessments/$id/processing',
+    path: '/assessments/$id/processing',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAssessmentsIdResultsRoute =
+  AuthenticatedAssessmentsIdResultsRouteImport.update({
+    id: '/assessments/$id/results',
+    path: '/assessments/$id/results',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAssessmentsIdReviewRoute =
+  AuthenticatedAssessmentsIdReviewRouteImport.update({
+    id: '/assessments/$id/review',
+    path: '/assessments/$id/review',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 
@@ -87,6 +93,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/help': typeof HelpRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/zimche': typeof AuthenticatedZimcheRoute
   '/assessments/new': typeof AuthenticatedAssessmentsNewRoute
   '/assessments/$id/anonymise': typeof AuthenticatedAssessmentsIdAnonymiseRoute
   '/assessments/$id/export': typeof AuthenticatedAssessmentsIdExportRoute
@@ -99,6 +106,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/help': typeof HelpRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/zimche': typeof AuthenticatedZimcheRoute
   '/assessments/new': typeof AuthenticatedAssessmentsNewRoute
   '/assessments/$id/anonymise': typeof AuthenticatedAssessmentsIdAnonymiseRoute
   '/assessments/$id/export': typeof AuthenticatedAssessmentsIdExportRoute
@@ -113,6 +121,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/help': typeof HelpRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/zimche': typeof AuthenticatedZimcheRoute
   '/_authenticated/assessments/new': typeof AuthenticatedAssessmentsNewRoute
   '/_authenticated/assessments/$id/anonymise': typeof AuthenticatedAssessmentsIdAnonymiseRoute
   '/_authenticated/assessments/$id/export': typeof AuthenticatedAssessmentsIdExportRoute
@@ -127,6 +136,7 @@ export interface FileRouteTypes {
     | '/'
     | '/help'
     | '/dashboard'
+    | '/zimche'
     | '/assessments/new'
     | '/assessments/$id/anonymise'
     | '/assessments/$id/export'
@@ -139,6 +149,7 @@ export interface FileRouteTypes {
     | '/'
     | '/help'
     | '/dashboard'
+    | '/zimche'
     | '/assessments/new'
     | '/assessments/$id/anonymise'
     | '/assessments/$id/export'
@@ -152,6 +163,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/help'
     | '/_authenticated/dashboard'
+    | '/_authenticated/zimche'
     | '/_authenticated/assessments/new'
     | '/_authenticated/assessments/$id/anonymise'
     | '/_authenticated/assessments/$id/export'
@@ -169,11 +181,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/help': {
-      id: '/help'
-      path: '/help'
-      fullPath: '/help'
-      preLoaderRoute: typeof HelpRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -183,11 +195,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/help': {
+      id: '/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof HelpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/dashboard': {
@@ -197,46 +209,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/zimche': {
+      id: '/_authenticated/zimche'
+      path: '/zimche'
+      fullPath: '/zimche'
+      preLoaderRoute: typeof AuthenticatedZimcheRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/assessments/new': {
       id: '/_authenticated/assessments/new'
       path: '/assessments/new'
       fullPath: '/assessments/new'
       preLoaderRoute: typeof AuthenticatedAssessmentsNewRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/assessments/$id/review': {
-      id: '/_authenticated/assessments/$id/review'
-      path: '/assessments/$id/review'
-      fullPath: '/assessments/$id/review'
-      preLoaderRoute: typeof AuthenticatedAssessmentsIdReviewRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/assessments/$id/results': {
-      id: '/_authenticated/assessments/$id/results'
-      path: '/assessments/$id/results'
-      fullPath: '/assessments/$id/results'
-      preLoaderRoute: typeof AuthenticatedAssessmentsIdResultsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/assessments/$id/processing': {
-      id: '/_authenticated/assessments/$id/processing'
-      path: '/assessments/$id/processing'
-      fullPath: '/assessments/$id/processing'
-      preLoaderRoute: typeof AuthenticatedAssessmentsIdProcessingRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/assessments/$id/log': {
-      id: '/_authenticated/assessments/$id/log'
-      path: '/assessments/$id/log'
-      fullPath: '/assessments/$id/log'
-      preLoaderRoute: typeof AuthenticatedAssessmentsIdLogRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/assessments/$id/export': {
-      id: '/_authenticated/assessments/$id/export'
-      path: '/assessments/$id/export'
-      fullPath: '/assessments/$id/export'
-      preLoaderRoute: typeof AuthenticatedAssessmentsIdExportRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/assessments/$id/anonymise': {
@@ -246,11 +230,47 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAssessmentsIdAnonymiseRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/assessments/$id/export': {
+      id: '/_authenticated/assessments/$id/export'
+      path: '/assessments/$id/export'
+      fullPath: '/assessments/$id/export'
+      preLoaderRoute: typeof AuthenticatedAssessmentsIdExportRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/assessments/$id/log': {
+      id: '/_authenticated/assessments/$id/log'
+      path: '/assessments/$id/log'
+      fullPath: '/assessments/$id/log'
+      preLoaderRoute: typeof AuthenticatedAssessmentsIdLogRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/assessments/$id/processing': {
+      id: '/_authenticated/assessments/$id/processing'
+      path: '/assessments/$id/processing'
+      fullPath: '/assessments/$id/processing'
+      preLoaderRoute: typeof AuthenticatedAssessmentsIdProcessingRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/assessments/$id/results': {
+      id: '/_authenticated/assessments/$id/results'
+      path: '/assessments/$id/results'
+      fullPath: '/assessments/$id/results'
+      preLoaderRoute: typeof AuthenticatedAssessmentsIdResultsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/assessments/$id/review': {
+      id: '/_authenticated/assessments/$id/review'
+      path: '/assessments/$id/review'
+      fullPath: '/assessments/$id/review'
+      preLoaderRoute: typeof AuthenticatedAssessmentsIdReviewRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedZimcheRoute: typeof AuthenticatedZimcheRoute
   AuthenticatedAssessmentsNewRoute: typeof AuthenticatedAssessmentsNewRoute
   AuthenticatedAssessmentsIdAnonymiseRoute: typeof AuthenticatedAssessmentsIdAnonymiseRoute
   AuthenticatedAssessmentsIdExportRoute: typeof AuthenticatedAssessmentsIdExportRoute
@@ -262,6 +282,7 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedZimcheRoute: AuthenticatedZimcheRoute,
   AuthenticatedAssessmentsNewRoute: AuthenticatedAssessmentsNewRoute,
   AuthenticatedAssessmentsIdAnonymiseRoute:
     AuthenticatedAssessmentsIdAnonymiseRoute,

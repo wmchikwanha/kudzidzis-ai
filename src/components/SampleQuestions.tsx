@@ -26,14 +26,16 @@ export function SampleQuestions() {
   const [editing, setEditing] = useState<SampleQuestion | null>(null);
   const [draftTitle, setDraftTitle] = useState("");
   const [draftText, setDraftText] = useState("");
+  const [draftCode, setDraftCode] = useState("");
 
   function openEditor(q: SampleQuestion) {
     setEditing(q);
     setDraftTitle(q.title);
     setDraftText(q.originalText);
+    setDraftCode(q.courseCode);
   }
 
-  async function useSample(q: SampleQuestion, overrides?: { title?: string; originalText?: string }) {
+  async function useSample(q: SampleQuestion, overrides?: { title?: string; originalText?: string; courseCode?: string }) {
     setBusyId(q.id);
     const { data: userRes } = await supabase.auth.getUser();
     if (!userRes.user) {
@@ -45,7 +47,7 @@ export function SampleQuestions() {
       .insert({
         user_id: userRes.user.id,
         title: overrides?.title?.trim() || q.title,
-        course_code: q.courseCode,
+        course_code: overrides?.courseCode?.trim() || q.courseCode,
         subject_area: q.subjectArea,
         original_text: overrides?.originalText ?? q.originalText,
         source_file_name: null,
@@ -118,6 +120,10 @@ export function SampleQuestions() {
               />
             </div>
             <div>
+              <label className="text-xs font-medium text-muted-foreground">Course code</label>
+              <Input value={draftCode} onChange={(e) => setDraftCode(e.target.value)} className="mt-1" />
+            </div>
+            <div>
               <label className="text-xs font-medium text-muted-foreground">Question text</label>
               <Textarea
                 value={draftText}
@@ -134,7 +140,7 @@ export function SampleQuestions() {
             <Button
               disabled={busyId !== null || draftText.trim().length < 20}
               onClick={() =>
-                editing && useSample(editing, { title: draftTitle, originalText: draftText })
+                editing && useSample(editing, { title: draftTitle, originalText: draftText, courseCode: draftCode })
               }
             >
               {busyId !== null ? "Working…" : "Save & regenerate variants"}
