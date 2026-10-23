@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { setResponseStatus } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { cleanZimcheMapping } from "./zimcheMapping";
@@ -24,16 +25,6 @@ class AnonymisationViolation extends Error {
   }
 }
 
-export function assertNoPii(...texts: string[]): void {
-  const cats = piiCategories(...texts);
-  if (cats.length) {
-    try {
-      // Best effort: set the HTTP status to 422 when running inside a request.
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-    } catch { /* noop */ }
-    throw new AnonymisationViolation(cats);
-  }
-}
 
 async function chat(
   system: string,
@@ -287,10 +278,16 @@ export const aiGenerate = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => Input.parse(d))
   .handler(async ({ data, context }) => {
-    // Anonymisation tripwire — server-side.
-    if (data.task === "variants" && scan(data.payload.originalText)) throw new AnonymisationViolation();
-    if (data.task === "alignment" && (scan(data.payload.assessmentText) || scan(data.payload.variantText))) throw new AnonymisationViolation();
-    if (data.task === "governance_log" && scan(data.payload.originalText)) throw new AnonymisationViolation();
+    // Shared PII gate — rejects with HTTP 422 and category names only.
+    const texts =
+      data.task === "variants" ? [data.payload.originalText, data.payload.title, data.payload.courseCode ?? ""]
+      : data.task === "alignment" ? [data.payload.assessmentText, data.payload.variantText]
+      : [data.payload.originalText, data.payload.assessmentTitle];
+    const cats = piiCategories(...texts);
+    if (cats.length) {
+      setResponseStatus(422);
+      throw new AnonymisationViolation(cats);
+    }
 
     if (data.task === "variants") {
       const { originalText, subjectArea, title, courseCode } = data.payload;
