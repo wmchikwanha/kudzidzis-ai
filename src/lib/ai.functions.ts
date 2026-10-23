@@ -10,20 +10,28 @@ import { cleanZimcheMapping } from "./zimcheMapping";
 const MODEL = "google/gemini-3.6-flash";
 const GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 
-// Server-side belt-and-braces PII gate. The client anonymisation UI is the
-// primary line of defence; this is the tripwire if it is ever bypassed.
-const ZW_NATIONAL_ID = /\b\d{2}-\d{6,7}[A-Z]\d{2}\b/;
-const EMAIL = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
-
-function scan(text: string): boolean {
-  return ZW_NATIONAL_ID.test(text) || EMAIL.test(text);
-}
+// Server-side PII gate — same detector set as the browser privacy gate.
+import { piiCategories, type PiiCategory } from "./pii";
 
 class AnonymisationViolation extends Error {
   statusCode = 422;
   code = "ANONYMISATION_VIOLATION" as const;
-  constructor() {
-    super("ANONYMISATION_VIOLATION: payload contains a national ID or email address. Return to the anonymisation gate.");
+  categories: PiiCategory[];
+  constructor(categories: PiiCategory[]) {
+    // Category names only; the matched text is never echoed.
+    super(`ANONYMISATION_VIOLATION: ${JSON.stringify({ categories })}`);
+    this.categories = categories;
+  }
+}
+
+export function assertNoPii(...texts: string[]): void {
+  const cats = piiCategories(...texts);
+  if (cats.length) {
+    try {
+      // Best effort: set the HTTP status to 422 when running inside a request.
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+    } catch { /* noop */ }
+    throw new AnonymisationViolation(cats);
   }
 }
 
