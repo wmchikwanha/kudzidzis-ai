@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { setResponseStatus } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { cleanZimcheMapping } from "./zimcheMapping";
@@ -10,22 +11,20 @@ import { cleanZimcheMapping } from "./zimcheMapping";
 const MODEL = "google/gemini-3.6-flash";
 const GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 
-// Server-side belt-and-braces PII gate. The client anonymisation UI is the
-// primary line of defence; this is the tripwire if it is ever bypassed.
-const ZW_NATIONAL_ID = /\b\d{2}-\d{6,7}[A-Z]\d{2}\b/;
-const EMAIL = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
-
-function scan(text: string): boolean {
-  return ZW_NATIONAL_ID.test(text) || EMAIL.test(text);
-}
+// Server-side PII gate — same detector set as the browser privacy gate.
+import { piiCategories, type PiiCategory } from "./pii";
 
 class AnonymisationViolation extends Error {
   statusCode = 422;
   code = "ANONYMISATION_VIOLATION" as const;
-  constructor() {
-    super("ANONYMISATION_VIOLATION: payload contains a national ID or email address. Return to the anonymisation gate.");
+  categories: PiiCategory[];
+  constructor(categories: PiiCategory[]) {
+    // Category names only; the matched text is never echoed.
+    super(`ANONYMISATION_VIOLATION: ${JSON.stringify({ categories })}`);
+    this.categories = categories;
   }
 }
+
 
 async function chat(
   system: string,
@@ -279,10 +278,16 @@ export const aiGenerate = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => Input.parse(d))
   .handler(async ({ data, context }) => {
-    // Anonymisation tripwire — server-side.
-    if (data.task === "variants" && scan(data.payload.originalText)) throw new AnonymisationViolation();
-    if (data.task === "alignment" && (scan(data.payload.assessmentText) || scan(data.payload.variantText))) throw new AnonymisationViolation();
-    if (data.task === "governance_log" && scan(data.payload.originalText)) throw new AnonymisationViolation();
+    // Shared PII gate — rejects with HTTP 422 and category names only.
+    const texts =
+      data.task === "variants" ? [data.payload.originalText, data.payload.title, data.payload.courseCode ?? ""]
+      : data.task === "alignment" ? [data.payload.assessmentText, data.payload.variantText]
+      : [data.payload.originalText, data.payload.assessmentTitle];
+    const cats = piiCategories(...texts);
+    if (cats.length) {
+      setResponseStatus(422);
+      throw new AnonymisationViolation(cats);
+    }
 
     if (data.task === "variants") {
       const { originalText, subjectArea, title, courseCode } = data.payload;
