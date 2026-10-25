@@ -17,6 +17,9 @@ import {
 } from "@/lib/anonymise";
 import { StepIndicator } from "@/components/StepIndicator";
 import { toast } from "sonner";
+import { piiCounts } from "@/lib/pii";
+import { sha256Hex } from "@/lib/hash";
+import { takePendingText, clearPendingText } from "@/lib/pendingText";
 
 export const Route = createFileRoute("/_authenticated/assessments/$id/anonymise")({
   head: () => ({ meta: [{ title: "Privacy check — KudzidzisAI" }] }),
@@ -41,9 +44,13 @@ function AnonymisePage() {
   const [c3, setC3] = useState(false);
   const [saving, setSaving] = useState(false);
 
+  const [initialCounts, setInitialCounts] = useState<Record<string, number> | null>(null);
   useEffect(() => {
-    if (assessment?.original_text) setText(assessment.original_text);
-  }, [assessment?.original_text]);
+    if (!assessment || initialCounts) return;
+    const raw = takePendingText(id) ?? assessment.redacted_text ?? "";
+    setText(raw);
+    setInitialCounts(piiCounts(raw));
+  }, [assessment, id, initialCounts]);
 
   const flags = useMemo(() => scanText(text), [text]);
 
@@ -65,16 +72,24 @@ function AnonymisePage() {
   }
 
   const allChecked = c1 && c2 && c3;
-  const canContinue = allChecked && flags.length === 0;
+  const canContinue = allChecked && flags.length === 0 && text.trim().length > 0;
 
   async function onContinue() {
     setSaving(true);
+    const source_sha256 = await sha256Hex(text);
     const { error } = await supabase
       .from("assessments")
-      .update({ original_text: text })
+      .update({
+        redacted_text: text,
+        redaction_summary: initialCounts ?? {},
+        source_sha256,
+        // Interim: column is deprecated and dropped in step two; holds redacted text only.
+        original_text: text,
+      })
       .eq("id", id);
     setSaving(false);
     if (error) return toast.error(error.message);
+    clearPendingText(id);
     navigate({ to: "/assessments/$id/processing", params: { id } });
   }
 
@@ -101,7 +116,8 @@ function AnonymisePage() {
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Nothing is sent to any AI service until you confirm this text is free of student
-          identifiers.
+          identifiers. When you continue we save only the redacted text, a count of what was removed
+          per category, and a fingerprint of the redacted text — never the original.
         </p>
       </div>
 
