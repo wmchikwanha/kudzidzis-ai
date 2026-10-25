@@ -9,6 +9,7 @@ describe("shared PII detectors", () => {
     ["phone_zw", "call 077-123-4567"],
     ["national_id_zw", "ID 63-123456A78"],
     ["national_id_zw", "ID 63 1234567 A 78"],
+    ["national_id_zw", "ID 63-123456a78"],
     ["student_code", "student R123456A"],
   ])("flags %s in %s", (cat, text) => {
     expect(piiCategories(text)).toContain(cat);
