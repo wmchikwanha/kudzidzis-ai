@@ -406,7 +406,7 @@ export const aiGenerate = createServerFn({ method: "POST" })
       null,
       2,
     );
-    const r = await chat(GOV_LOG_SYSTEM, contextBlock, { json: true });
+    const r = await chat(GOV_LOG_SYSTEM + FENCE_RULE, fence(contextBlock), { json: true });
     const parsed = extractJson<Record<string, string>>(r.text);
     if (!parsed) throw new Error("Governance log generation returned unparseable JSON.");
     return {
