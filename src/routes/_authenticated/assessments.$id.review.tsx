@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { stripReplacementMarker, type VariantKind } from "@/lib/aiProvider";
 import { scanText } from "@/lib/anonymise";
+import { assessmentText } from "@/lib/pendingText";
+import { LegacyNote } from "@/components/LegacyNote";
 import { subjectLabel } from "@/lib/subjectAreas";
 
 const LABEL: Record<VariantKind, string> = {
@@ -201,6 +203,7 @@ function ReviewPage() {
                 </div>
                 <Badge variant="secondary">{r.alignment_score}/100</Badge>
               </div>
+              <LegacyNote status={r.validation_status} />
               <p className="mt-2 text-xs text-muted-foreground">{r.alignment_rationale}</p>
               <div className="prose prose-sm mt-3 max-h-72 max-w-none overflow-auto prose-headings:font-semibold prose-headings:text-primary">
                 <ReactMarkdown>{stripReplacementMarker(r.content_markdown)}</ReactMarkdown>

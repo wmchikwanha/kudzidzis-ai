@@ -15,6 +15,7 @@ import {
 } from "@/lib/aiProvider";
 import { StepIndicator } from "@/components/StepIndicator";
 import { JudgementTrailPack } from "@/components/JudgementTrailPack";
+import { LegacyNote } from "@/components/LegacyNote";
 import { toast } from "sonner";
 import { assessmentText } from "@/lib/pendingText";
 
@@ -113,6 +114,7 @@ function Results() {
                 <RadialGauge value={r.alignment_score} />
               </div>
             </div>
+            <LegacyNote status={r.validation_status} />
             <p className="mt-3 text-xs text-muted-foreground">{r.alignment_rationale}</p>
 
             {replacements.length > 0 && (
