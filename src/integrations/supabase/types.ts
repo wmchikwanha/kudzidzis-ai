@@ -21,7 +21,10 @@ export type Database = {
           id: string
           level: string
           original_text: string
+          redacted_text: string | null
+          redaction_summary: Json
           source_file_name: string | null
+          source_sha256: string | null
           status: Database["public"]["Enums"]["assessment_status"]
           subject_area: Database["public"]["Enums"]["subject_area"]
           title: string
@@ -33,7 +36,10 @@ export type Database = {
           id?: string
           level?: string
           original_text: string
+          redacted_text?: string | null
+          redaction_summary?: Json
           source_file_name?: string | null
+          source_sha256?: string | null
           status?: Database["public"]["Enums"]["assessment_status"]
           subject_area?: Database["public"]["Enums"]["subject_area"]
           title: string
@@ -45,7 +51,10 @@ export type Database = {
           id?: string
           level?: string
           original_text?: string
+          redacted_text?: string | null
+          redaction_summary?: Json
           source_file_name?: string | null
+          source_sha256?: string | null
           status?: Database["public"]["Enums"]["assessment_status"]
           subject_area?: Database["public"]["Enums"]["subject_area"]
           title?: string
@@ -77,30 +86,98 @@ export type Database = {
         }
         Relationships: []
       }
+      generation_runs: {
+        Row: {
+          app_commit: string | null
+          assessment_id: string
+          created_at: string
+          error: string | null
+          finished_at: string | null
+          id: string
+          kind: string
+          model: string | null
+          prompt_version: string | null
+          started_at: string | null
+          status: Database["public"]["Enums"]["run_status"]
+        }
+        Insert: {
+          app_commit?: string | null
+          assessment_id: string
+          created_at?: string
+          error?: string | null
+          finished_at?: string | null
+          id?: string
+          kind?: string
+          model?: string | null
+          prompt_version?: string | null
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["run_status"]
+        }
+        Update: {
+          app_commit?: string | null
+          assessment_id?: string
+          created_at?: string
+          error?: string | null
+          finished_at?: string | null
+          id?: string
+          kind?: string
+          model?: string | null
+          prompt_version?: string | null
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["run_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "generation_runs_assessment_id_fkey"
+            columns: ["assessment_id"]
+            isOneToOne: false
+            referencedRelation: "assessments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       governance_logs: {
         Row: {
+          app_commit: string | null
           assessment_id: string
           created_at: string
           document_hash: string
           id: string
           log_json: Json
+          model_used: string | null
+          prompt_version: string | null
+          run_id: string | null
+          superseded_at: string | null
           user_id: string
+          validation_status: string
         }
         Insert: {
+          app_commit?: string | null
           assessment_id: string
           created_at?: string
           document_hash: string
           id?: string
           log_json: Json
+          model_used?: string | null
+          prompt_version?: string | null
+          run_id?: string | null
+          superseded_at?: string | null
           user_id: string
+          validation_status?: string
         }
         Update: {
+          app_commit?: string | null
           assessment_id?: string
           created_at?: string
           document_hash?: string
           id?: string
           log_json?: Json
+          model_used?: string | null
+          prompt_version?: string | null
+          run_id?: string | null
+          superseded_at?: string | null
           user_id?: string
+          validation_status?: string
         }
         Relationships: [
           {
@@ -108,6 +185,13 @@ export type Database = {
             columns: ["assessment_id"]
             isOneToOne: false
             referencedRelation: "assessments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "governance_logs_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "generation_runs"
             referencedColumns: ["id"]
           },
         ]
@@ -140,34 +224,55 @@ export type Database = {
         Row: {
           alignment_rationale: string | null
           alignment_score: number
+          app_commit: string | null
           assessment_id: string
           content_markdown: string
           created_at: string
           generation_ms: number | null
           id: string
           model_used: string | null
+          prompt_version: string | null
+          run_id: string | null
+          scoring_version: string | null
+          superseded_at: string | null
+          validation_errors: Json | null
+          validation_status: string
           variant: Database["public"]["Enums"]["variant_type"]
         }
         Insert: {
           alignment_rationale?: string | null
           alignment_score: number
+          app_commit?: string | null
           assessment_id: string
           content_markdown: string
           created_at?: string
           generation_ms?: number | null
           id?: string
           model_used?: string | null
+          prompt_version?: string | null
+          run_id?: string | null
+          scoring_version?: string | null
+          superseded_at?: string | null
+          validation_errors?: Json | null
+          validation_status?: string
           variant: Database["public"]["Enums"]["variant_type"]
         }
         Update: {
           alignment_rationale?: string | null
           alignment_score?: number
+          app_commit?: string | null
           assessment_id?: string
           content_markdown?: string
           created_at?: string
           generation_ms?: number | null
           id?: string
           model_used?: string | null
+          prompt_version?: string | null
+          run_id?: string | null
+          scoring_version?: string | null
+          superseded_at?: string | null
+          validation_errors?: Json | null
+          validation_status?: string
           variant?: Database["public"]["Enums"]["variant_type"]
         }
         Relationships: [
@@ -176,6 +281,13 @@ export type Database = {
             columns: ["assessment_id"]
             isOneToOne: false
             referencedRelation: "assessments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "redesigns_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "generation_runs"
             referencedColumns: ["id"]
           },
         ]
@@ -209,10 +321,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      scrub_pii: { Args: { t: string }; Returns: string }
     }
     Enums: {
       assessment_status: "draft" | "variants_generated" | "log_generated"
+      run_status: "queued" | "running" | "succeeded" | "failed" | "cancelled"
       subject_area:
         | "economics_business"
         | "sciences"
@@ -352,6 +465,7 @@ export const Constants = {
   public: {
     Enums: {
       assessment_status: ["draft", "variants_generated", "log_generated"],
+      run_status: ["queued", "running", "succeeded", "failed", "cancelled"],
       subject_area: [
         "economics_business",
         "sciences",

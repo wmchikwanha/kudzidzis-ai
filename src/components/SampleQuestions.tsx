@@ -18,6 +18,7 @@ import {
 import { toast } from "sonner";
 import { SAMPLE_QUESTIONS, type SampleQuestion } from "@/lib/sampleQuestions";
 import { subjectLabel } from "@/lib/subjectAreas";
+import { setPendingText } from "@/lib/pendingText";
 
 export function SampleQuestions() {
   const navigate = useNavigate();
@@ -49,7 +50,8 @@ export function SampleQuestions() {
         title: overrides?.title?.trim() || q.title,
         course_code: overrides?.courseCode?.trim() || q.courseCode,
         subject_area: q.subjectArea,
-        original_text: overrides?.originalText ?? q.originalText,
+        // Raw text is never stored; it stays in memory until the privacy gate passes.
+        original_text: "",
         source_file_name: null,
         status: "draft",
       })
@@ -57,6 +59,7 @@ export function SampleQuestions() {
       .single();
     setBusyId(null);
     if (error || !data) return toast.error(error?.message ?? "Could not load sample");
+    setPendingText(data.id, overrides?.originalText ?? q.originalText);
     await queryClient.invalidateQueries({ queryKey: ["assessments"] });
     setEditing(null);
     navigate({ to: "/assessments/$id/anonymise", params: { id: data.id } });

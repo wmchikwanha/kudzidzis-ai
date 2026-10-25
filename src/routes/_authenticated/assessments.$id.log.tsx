@@ -10,6 +10,7 @@ import { shortHash, sha256Hex } from "@/lib/hash";
 import { subjectLabel } from "@/lib/subjectAreas";
 import { StepIndicator } from "@/components/StepIndicator";
 import { toast } from "sonner";
+import { assessmentText } from "@/lib/pendingText";
 
 export const Route = createFileRoute("/_authenticated/assessments/$id/log")({
   head: () => ({ meta: [{ title: "Governance Log — KudzidzisAI" }] }),
@@ -60,7 +61,7 @@ function LogPage() {
           assessmentTitle: data.assessment.title,
           courseCode: data.assessment.course_code ?? undefined,
           subjectArea: data.assessment.subject_area,
-          originalText: data.assessment.original_text,
+          originalText: assessmentText(data.assessment),
           variants: data.redesigns as any,
           lecturer: {
             fullName: data.profile?.full_name,

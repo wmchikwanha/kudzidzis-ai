@@ -15,7 +15,9 @@ import {
 } from "@/lib/aiProvider";
 import { StepIndicator } from "@/components/StepIndicator";
 import { JudgementTrailPack } from "@/components/JudgementTrailPack";
+import { LegacyNote } from "@/components/LegacyNote";
 import { toast } from "sonner";
+import { assessmentText } from "@/lib/pendingText";
 
 const LABEL: Record<VariantKind, string> = {
   ai_assisted: "AI-Assisted",
@@ -51,7 +53,7 @@ function Results() {
     if (!data) return;
     setRegenerating(v);
     const [fresh] = await generateAssessmentVariants({
-      originalText: data.assessment.original_text,
+      originalText: assessmentText(data.assessment),
       subjectArea: data.assessment.subject_area,
       courseCode: data.assessment.course_code ?? undefined,
       title: data.assessment.title,
@@ -112,6 +114,7 @@ function Results() {
                 <RadialGauge value={r.alignment_score} />
               </div>
             </div>
+            <LegacyNote status={r.validation_status} />
             <p className="mt-3 text-xs text-muted-foreground">{r.alignment_rationale}</p>
 
             {replacements.length > 0 && (

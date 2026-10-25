@@ -7,8 +7,8 @@ export const PII_PATTERNS: { kind: PiiCategory; re: RegExp }[] = [
   { kind: "email", re: /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g },
   // +263 7X XXX XXXX or 07X XXX XXXX (spaces/dashes optional)
   { kind: "phone_zw", re: /(?:\+263[\s-]?|\b0)7[1-9](?:[\s-]?\d){7}\b/g },
-  // Zimbabwe national ID e.g. 63-123456A78, 63 1234567 A 78, 631234567A78
-  { kind: "national_id_zw", re: /\b\d{2}[\s-]?\d{6,7}[\s-]?[A-Z][\s-]?\d{2}\b/g },
+  // Zimbabwe national ID e.g. 63-123456A78, 63 1234567 A 78, 631234567a78 (letter any case)
+  { kind: "national_id_zw", re: /\b\d{2}[\s-]?\d{6,7}[\s-]?[A-Za-z][\s-]?\d{2}\b/g },
   // Student / registration codes e.g. R123456A, H190123T
   { kind: "student_code", re: /\b[A-Z]\d{5,7}[A-Z]?\b/g },
 ];
