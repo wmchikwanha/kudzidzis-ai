@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { generateAssessmentVariants } from "@/lib/aiProvider";
 import { StepIndicator } from "@/components/StepIndicator";
 import { toast } from "sonner";
+import { assessmentText } from "@/lib/pendingText";
 
 export const Route = createFileRoute("/_authenticated/assessments/$id/processing")({
   head: () => ({ meta: [{ title: "Redesigning… — KudzidzisAI" }] }),
@@ -38,7 +39,7 @@ function Processing() {
       let variants;
       try {
         variants = await generateAssessmentVariants({
-          originalText: a.original_text,
+          originalText: assessmentText(a),
           subjectArea: a.subject_area,
           courseCode: a.course_code ?? undefined,
           title: a.title,

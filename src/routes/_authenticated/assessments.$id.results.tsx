@@ -16,6 +16,7 @@ import {
 import { StepIndicator } from "@/components/StepIndicator";
 import { JudgementTrailPack } from "@/components/JudgementTrailPack";
 import { toast } from "sonner";
+import { assessmentText } from "@/lib/pendingText";
 
 const LABEL: Record<VariantKind, string> = {
   ai_assisted: "AI-Assisted",
@@ -51,7 +52,7 @@ function Results() {
     if (!data) return;
     setRegenerating(v);
     const [fresh] = await generateAssessmentVariants({
-      originalText: data.assessment.original_text,
+      originalText: assessmentText(data.assessment),
       subjectArea: data.assessment.subject_area,
       courseCode: data.assessment.course_code ?? undefined,
       title: data.assessment.title,

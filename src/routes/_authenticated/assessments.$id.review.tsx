@@ -67,7 +67,7 @@ function ReviewPage() {
       </AppShell>
     );
 
-  const flags = scanText(data.assessment.original_text ?? "");
+  const flags = scanText(assessmentText(data.assessment));
   const log = data.logs[0];
   const zGaps = zimcheGaps(
     (log?.log_json as { sections?: { zimcheMapping?: string } } | undefined)?.sections?.zimcheMapping,
@@ -180,10 +180,10 @@ function ReviewPage() {
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Card className="p-5">
           <div className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
-            Original question (as submitted)
+            Question (redacted copy as stored)
           </div>
           <pre className="mt-3 max-h-[520px] overflow-auto whitespace-pre-wrap rounded-md border border-border bg-muted/30 p-4 font-mono text-xs leading-6">
-{data.assessment.original_text}
+{assessmentText(data.assessment)}
           </pre>
         </Card>
 
