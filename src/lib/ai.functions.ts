@@ -287,24 +287,26 @@ function normaliseCriteria(raw: unknown): Record<string, CriterionScore> {
 
 // E.5 — score one variant against the original.
 async function scoreVariant(assessmentText: string, variantText: string) {
-  const r = await chat(
+  const r = await chatValidated(
     SCORING_SYSTEM + FENCE_RULE,
     `Original assessment:\n${fence(assessmentText)}\n\nRedesigned assessment:\n${fence(variantText)}`,
-    { json: true },
+    ScoringSchema,
   );
-  const parsed = extractJson<{ score?: number; criteria?: unknown; rationale?: string }>(r.text);
+  const parsed = (r.data ?? r.raw ?? {}) as { score?: number; criteria?: unknown; rationale?: string };
   const criteria = normaliseCriteria(parsed?.criteria);
   const summed = Object.values(criteria).reduce((a, c) => a + c.score, 0);
   const score =
     typeof parsed?.score === "number"
-      ? Math.max(0, Math.min(100, Math.round(parsed.score)))
-      : Math.max(0, Math.min(100, summed));
+      ? Math.max(0, Math.min(99, Math.round(parsed.score)))
+      : Math.max(0, Math.min(99, summed));
   return {
     score,
     criteria,
     rationale: parsed?.rationale ?? "Alignment inferred from redesign structure.",
     scoringVersion: SCORING_VERSION,
     ms: r.ms,
+    status: r.status,
+    errors: r.errors,
   };
 }
 
