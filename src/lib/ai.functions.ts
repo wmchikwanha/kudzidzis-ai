@@ -430,9 +430,9 @@ export const aiGenerate = createServerFn({ method: "POST" })
       null,
       2,
     );
-    const r = await chat(GOV_LOG_SYSTEM + FENCE_RULE, fence(contextBlock), { json: true });
-    const parsed = extractJson<Record<string, string>>(r.text);
-    if (!parsed) throw new Error("Governance log generation returned unparseable JSON.");
+    const r = await chatValidated(GOV_LOG_SYSTEM + FENCE_RULE, fence(contextBlock), GovLogSchema);
+    const parsed = (r.data ?? r.raw) as Record<string, string> | null;
+    if (!parsed) throw new Error("Governance log generation returned unparseable JSON after a retry.");
     return {
       sections: {
         header: parsed.header ?? "Faculty AI Governance Log",
@@ -450,5 +450,8 @@ export const aiGenerate = createServerFn({ method: "POST" })
       },
       model_used: MODEL,
       generation_ms: r.ms,
+      prompt_version: PROMPT_VERSION,
+      validation_status: r.status,
+      validation_errors: r.errors,
     };
   });
