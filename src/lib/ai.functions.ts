@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { setResponseStatus } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import { ScoringSchema, CulturalSchema, GovLogSchema, validateOutput, parseJsonLoose, type ValidationStatus } from "./aiSchemas";
 import { cleanZimcheMapping } from "./zimcheMapping";
 
 // The single AI choke point. All model calls go through this server fn so
@@ -69,6 +70,28 @@ async function chat(
   }
   const j = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
   return { text: j.choices?.[0]?.message?.content ?? "", ms: Date.now() - t0 };
+}
+
+// Call the model for JSON, validate against a strict schema, retry once with
+// the validation errors fed back. Never throws on a bad shape: returns
+// status 'invalid' with errors and the best-effort raw parse.
+async function chatValidated<T>(
+  system: string,
+  user: string,
+  schema: z.ZodType<T>,
+): Promise<{ status: ValidationStatus; data: T | null; raw: unknown; errors: string[]; ms: number }> {
+  const first = await chat(system, user, { json: true });
+  const v1 = validateOutput(schema, first.text);
+  if (v1.ok) return { status: "valid", data: v1.data, raw: v1.data, errors: [], ms: first.ms };
+  const second = await chat(
+    system,
+    `${user}\n\nYour previous response failed validation:\n- ${v1.errors.join("\n- ")}\nReturn ONLY a corrected JSON object.`,
+    { json: true },
+  );
+  const v2 = validateOutput(schema, second.text);
+  const ms = first.ms + second.ms;
+  if (v2.ok) return { status: "valid", data: v2.data, raw: v2.data, errors: [], ms };
+  return { status: "invalid", data: null, raw: parseJsonLoose(second.text) ?? parseJsonLoose(first.text), errors: v2.errors, ms };
 }
 
 function extractJson<T = unknown>(raw: string): T | null {
@@ -264,24 +287,26 @@ function normaliseCriteria(raw: unknown): Record<string, CriterionScore> {
 
 // E.5 — score one variant against the original.
 async function scoreVariant(assessmentText: string, variantText: string) {
-  const r = await chat(
+  const r = await chatValidated(
     SCORING_SYSTEM + FENCE_RULE,
     `Original assessment:\n${fence(assessmentText)}\n\nRedesigned assessment:\n${fence(variantText)}`,
-    { json: true },
+    ScoringSchema,
   );
-  const parsed = extractJson<{ score?: number; criteria?: unknown; rationale?: string }>(r.text);
+  const parsed = (r.data ?? r.raw ?? {}) as { score?: number; criteria?: unknown; rationale?: string };
   const criteria = normaliseCriteria(parsed?.criteria);
   const summed = Object.values(criteria).reduce((a, c) => a + c.score, 0);
   const score =
     typeof parsed?.score === "number"
-      ? Math.max(0, Math.min(100, Math.round(parsed.score)))
-      : Math.max(0, Math.min(100, summed));
+      ? Math.max(0, Math.min(99, Math.round(parsed.score)))
+      : Math.max(0, Math.min(99, summed));
   return {
     score,
     criteria,
     rationale: parsed?.rationale ?? "Alignment inferred from redesign structure.",
     scoringVersion: SCORING_VERSION,
     ms: r.ms,
+    status: r.status,
+    errors: r.errors,
   };
 }
 
@@ -324,27 +349,17 @@ export const aiGenerate = createServerFn({ method: "POST" })
           const pass1 = await chat(SYSTEM[kind] + FENCE_RULE, userMsg);
 
           // Pass 2 — cultural injection
-          const pass2 = await chat(
+          const pass2 = await chatValidated(
             CULTURAL_SYSTEM + FENCE_RULE,
             `Mapping table (Western → Zimbabwean):\n${fenceContext(mapping)}\n\nDraft to review:\n${fence(pass1.text)}`,
-            { json: true },
+            CulturalSchema,
           );
 
           let workingMd = pass1.text;
           let replacements: Array<{ from: string; to: string; note?: string }> = [];
-          const parsed = extractJson<{ markdown?: string; replacements?: unknown }>(pass2.text);
-          if (parsed) {
-            if (typeof parsed.markdown === "string" && parsed.markdown.trim().length > 0) {
-              workingMd = parsed.markdown;
-            }
-            if (Array.isArray(parsed.replacements)) {
-              replacements = parsed.replacements
-                .filter(
-                  (r): r is { from: string; to: string; note?: string } =>
-                    !!r && typeof r === "object" && typeof (r as any).from === "string" && typeof (r as any).to === "string",
-                )
-                .slice(0, 12);
-            }
+          if (pass2.data) {
+            workingMd = pass2.data.markdown;
+            replacements = pass2.data.replacements;
           }
 
           // Pass 3 — E.5 workforce alignment scoring on the final text.
@@ -355,6 +370,12 @@ export const aiGenerate = createServerFn({ method: "POST" })
           // without needing a schema migration.
           const marker = `\n\n<!--REPLACEMENTS:${JSON.stringify(replacements)}-->`;
 
+          const validation_errors = [
+            ...pass2.errors.map((e) => `cultural: ${e}`),
+            ...scored.errors.map((e) => `scoring: ${e}`),
+          ];
+          if (pass1.text.trim().length < 200) validation_errors.push("draft: redesign text too short");
+
           return {
             variant: kind,
             content_markdown: workingMd.trim() + marker,
@@ -364,6 +385,9 @@ export const aiGenerate = createServerFn({ method: "POST" })
             scoring_version: scored.scoringVersion,
             generation_ms: pass1.ms + pass2.ms + scored.ms,
             model_used: MODEL,
+            prompt_version: PROMPT_VERSION,
+            validation_status: (validation_errors.length ? "invalid" : "valid") as ValidationStatus,
+            validation_errors,
             replacements,
           };
         }),
@@ -406,9 +430,9 @@ export const aiGenerate = createServerFn({ method: "POST" })
       null,
       2,
     );
-    const r = await chat(GOV_LOG_SYSTEM + FENCE_RULE, fence(contextBlock), { json: true });
-    const parsed = extractJson<Record<string, string>>(r.text);
-    if (!parsed) throw new Error("Governance log generation returned unparseable JSON.");
+    const r = await chatValidated(GOV_LOG_SYSTEM + FENCE_RULE, fence(contextBlock), GovLogSchema);
+    const parsed = (r.data ?? r.raw) as Record<string, string> | null;
+    if (!parsed) throw new Error("Governance log generation returned unparseable JSON after a retry.");
     return {
       sections: {
         header: parsed.header ?? "Faculty AI Governance Log",
@@ -426,5 +450,8 @@ export const aiGenerate = createServerFn({ method: "POST" })
       },
       model_used: MODEL,
       generation_ms: r.ms,
+      prompt_version: PROMPT_VERSION,
+      validation_status: r.status,
+      validation_errors: r.errors,
     };
   });

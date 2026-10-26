@@ -21,6 +21,10 @@ export interface VariantResult {
   generation_ms: number;
   model_used: string;
   alignment_criteria?: Record<string, { score: number; justification: string }>;
+  prompt_version?: string;
+  scoring_version?: string;
+  validation_status?: "valid" | "invalid";
+  validation_errors?: string[];
 }
 
 export type VariantSet = VariantResult[];
@@ -55,6 +59,10 @@ export interface LogDocument {
     declaration: string;
   };
   raw: LogInput;
+  validation_status?: "valid" | "invalid";
+  validation_errors?: string[];
+  prompt_version?: string;
+  model_used?: string;
 }
 
 export interface Replacement { from: string; to: string; note?: string }
@@ -152,11 +160,15 @@ export async function generateGovernanceLog(input: LogInput): Promise<LogDocumen
           },
         },
       },
-    })) as { sections: LogDocument["sections"] };
+    })) as { sections: LogDocument["sections"]; validation_status: "valid" | "invalid"; validation_errors: string[]; prompt_version: string; model_used: string };
     return {
       generatedAt: new Date().toISOString(),
       raw: input,
       sections: res.sections,
+      validation_status: res.validation_status,
+      validation_errors: res.validation_errors,
+      prompt_version: res.prompt_version,
+      model_used: res.model_used,
     };
   } catch (err) {
     toFriendly(err);
