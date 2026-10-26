@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { setResponseStatus } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import { ScoringSchema, CulturalSchema, GovLogSchema, validateOutput, parseJsonLoose, type ValidationStatus } from "./aiSchemas";
 import { cleanZimcheMapping } from "./zimcheMapping";
 
 // The single AI choke point. All model calls go through this server fn so
@@ -69,6 +70,28 @@ async function chat(
   }
   const j = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
   return { text: j.choices?.[0]?.message?.content ?? "", ms: Date.now() - t0 };
+}
+
+// Call the model for JSON, validate against a strict schema, retry once with
+// the validation errors fed back. Never throws on a bad shape: returns
+// status 'invalid' with errors and the best-effort raw parse.
+async function chatValidated<T>(
+  system: string,
+  user: string,
+  schema: z.ZodType<T>,
+): Promise<{ status: ValidationStatus; data: T | null; raw: unknown; errors: string[]; ms: number }> {
+  const first = await chat(system, user, { json: true });
+  const v1 = validateOutput(schema, first.text);
+  if (v1.ok) return { status: "valid", data: v1.data, raw: v1.data, errors: [], ms: first.ms };
+  const second = await chat(
+    system,
+    `${user}\n\nYour previous response failed validation:\n- ${v1.errors.join("\n- ")}\nReturn ONLY a corrected JSON object.`,
+    { json: true },
+  );
+  const v2 = validateOutput(schema, second.text);
+  const ms = first.ms + second.ms;
+  if (v2.ok) return { status: "valid", data: v2.data, raw: v2.data, errors: [], ms };
+  return { status: "invalid", data: null, raw: parseJsonLoose(second.text) ?? parseJsonLoose(first.text), errors: v2.errors, ms };
 }
 
 function extractJson<T = unknown>(raw: string): T | null {
