@@ -349,27 +349,17 @@ export const aiGenerate = createServerFn({ method: "POST" })
           const pass1 = await chat(SYSTEM[kind] + FENCE_RULE, userMsg);
 
           // Pass 2 — cultural injection
-          const pass2 = await chat(
+          const pass2 = await chatValidated(
             CULTURAL_SYSTEM + FENCE_RULE,
             `Mapping table (Western → Zimbabwean):\n${fenceContext(mapping)}\n\nDraft to review:\n${fence(pass1.text)}`,
-            { json: true },
+            CulturalSchema,
           );
 
           let workingMd = pass1.text;
           let replacements: Array<{ from: string; to: string; note?: string }> = [];
-          const parsed = extractJson<{ markdown?: string; replacements?: unknown }>(pass2.text);
-          if (parsed) {
-            if (typeof parsed.markdown === "string" && parsed.markdown.trim().length > 0) {
-              workingMd = parsed.markdown;
-            }
-            if (Array.isArray(parsed.replacements)) {
-              replacements = parsed.replacements
-                .filter(
-                  (r): r is { from: string; to: string; note?: string } =>
-                    !!r && typeof r === "object" && typeof (r as any).from === "string" && typeof (r as any).to === "string",
-                )
-                .slice(0, 12);
-            }
+          if (pass2.data) {
+            workingMd = pass2.data.markdown;
+            replacements = pass2.data.replacements;
           }
 
           // Pass 3 — E.5 workforce alignment scoring on the final text.
@@ -380,6 +370,12 @@ export const aiGenerate = createServerFn({ method: "POST" })
           // without needing a schema migration.
           const marker = `\n\n<!--REPLACEMENTS:${JSON.stringify(replacements)}-->`;
 
+          const validation_errors = [
+            ...pass2.errors.map((e) => `cultural: ${e}`),
+            ...scored.errors.map((e) => `scoring: ${e}`),
+          ];
+          if (pass1.text.trim().length < 200) validation_errors.push("draft: redesign text too short");
+
           return {
             variant: kind,
             content_markdown: workingMd.trim() + marker,
@@ -389,6 +385,9 @@ export const aiGenerate = createServerFn({ method: "POST" })
             scoring_version: scored.scoringVersion,
             generation_ms: pass1.ms + pass2.ms + scored.ms,
             model_used: MODEL,
+            prompt_version: PROMPT_VERSION,
+            validation_status: (validation_errors.length ? "invalid" : "valid") as ValidationStatus,
+            validation_errors,
             replacements,
           };
         }),
