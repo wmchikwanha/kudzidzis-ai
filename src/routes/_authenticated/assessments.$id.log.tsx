@@ -84,7 +84,7 @@ function LogPage() {
           validation_status: generated.validation_status ?? "unvalidated",
         });
         if (generated.validation_status === "invalid") toast.warning("Log generated but failed strict validation after a retry. Regenerate before filing.");
-        void ({        });
+
         await supabase.from("assessments").update({ status: "log_generated" }).eq("id", id);
       } catch (err) {
         toast.error(err instanceof Error ? err.message : "Could not generate log.");
