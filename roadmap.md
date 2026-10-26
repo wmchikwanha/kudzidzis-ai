@@ -3,7 +3,7 @@
 - [x] 1. Shared PII module (browser + server)
 - [x] 2. Store redacted text only (additive; drop original_text waits on user confirmation)
 - [x] 3. Prompt-injection fencing
-- [ ] 4. Strict Zod output validation + retry + invalid state
+- [x] 4. Strict Zod output validation + retry + invalid state
 - [ ] 5. Generation runs written by server (service role), idempotent, supersede not delete
 - [ ] 6. PROMPT_VERSION (constant added) + APP_COMMIT stored on every redesign/log
 - [ ] 7. Hygiene: lockfile, engines, tests
