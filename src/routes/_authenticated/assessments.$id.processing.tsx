@@ -69,6 +69,10 @@ function Processing() {
           alignment_rationale: v.alignment_rationale,
           model_used: v.model_used,
           generation_ms: v.generation_ms,
+          prompt_version: v.prompt_version ?? null,
+          scoring_version: v.scoring_version ?? null,
+          validation_status: v.validation_status ?? "unvalidated",
+          validation_errors: (v.validation_errors ?? []) as any,
         })),
       );
       if (insErr) return toast.error(insErr.message);

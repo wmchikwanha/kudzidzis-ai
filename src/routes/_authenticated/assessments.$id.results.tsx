@@ -71,6 +71,10 @@ function Results() {
       alignment_rationale: fresh.alignment_rationale,
       model_used: fresh.model_used,
       generation_ms: fresh.generation_ms,
+      prompt_version: fresh.prompt_version ?? null,
+      scoring_version: fresh.scoring_version ?? null,
+      validation_status: fresh.validation_status ?? "unvalidated",
+      validation_errors: (fresh.validation_errors ?? []) as any,
     });
     await qc.invalidateQueries({ queryKey: ["assessment-with-redesigns", id] });
     setRegenerating(null);
