@@ -41,6 +41,7 @@ export interface LogInput {
   assessmentTitle: string;
   courseCode?: string;
   subjectArea: string;
+  level?: string | null;
   originalText: string;
   variants: VariantResult[];
   lecturer: { fullName?: string | null; institution?: string | null; department?: string | null };
@@ -151,6 +152,7 @@ export async function generateGovernanceLog(input: LogInput): Promise<LogDocumen
           assessmentTitle: input.assessmentTitle,
           courseCode: input.courseCode ?? null,
           subjectArea: input.subjectArea,
+          level: input.level ?? null,
           originalText: input.originalText,
           variants: input.variants.map((v) => ({
             variant: v.variant,

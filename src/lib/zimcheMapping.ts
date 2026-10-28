@@ -31,6 +31,11 @@ function mappingLines(text: string): string[] {
     .filter((l) => l && !/\[LECTURER TO CONFIRM/i.test(l));
 }
 
+// Attribute lines only: the ZNQF level header line is handled by standardsMapping.
+function attributeLines(text: string): string[] {
+  return mappingLines(text).filter((l) => !/^ZNQF\b/i.test(l));
+}
+
 function attributeOf(line: string): string {
   return line.split(/\s[—–-]\s/)[0] ?? "";
 }
@@ -38,7 +43,7 @@ function attributeOf(line: string): string {
 /** Ids of attributes a mapping covers (matched on the attribute part of each line). */
 export function coveredAttributes(text: string | null | undefined): Set<string> {
   const ids = new Set<string>();
-  for (const line of mappingLines(text ?? "")) {
+  for (const line of attributeLines(text ?? "")) {
     const attr = attributeOf(line);
     for (const a of ZIMCHE_ATTRIBUTES) if (a.keywords.test(attr)) ids.add(a.id);
   }
@@ -51,7 +56,7 @@ export function zimcheGaps(text: string | null | undefined): string[] {
   const gaps: string[] = [];
   if (/\[LECTURER TO CONFIRM/i.test(t)) gaps.push("Mapping still contains a 'lecturer to confirm' placeholder.");
   if (/Where Addressed in This Assessment/i.test(t)) gaps.push("Mapping echoes the template header instead of real content.");
-  const lines = mappingLines(t);
+  const lines = attributeLines(t);
   const paired = lines.filter((l) => /\s[—–-]\s/.test(l) && l.split(/\s[—–-]\s/)[1]?.trim().length > 5);
   if (paired.length < MIN_ZIMCHE_LINES)
     gaps.push(`Only ${paired.length} attribute(s) linked to a specific part of the assessment; at least ${MIN_ZIMCHE_LINES} expected.`);
