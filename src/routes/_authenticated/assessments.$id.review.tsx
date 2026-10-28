@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
 import { StepIndicator } from "@/components/StepIndicator";
 import { zimcheGaps } from "@/lib/zimcheMapping";
+import { parseZnqfLevel, znqfGaps, ZNQF_LEVELS } from "@/lib/standardsMapping";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -74,6 +75,11 @@ function ReviewPage() {
   const zGaps = zimcheGaps(
     (log?.log_json as { sections?: { zimcheMapping?: string } } | undefined)?.sections?.zimcheMapping,
   );
+  const znqf = parseZnqfLevel(data.assessment.level);
+  const nGaps = znqfGaps(
+    (log?.log_json as { sections?: { zimcheMapping?: string } } | undefined)?.sections?.zimcheMapping,
+    znqf,
+  );
   const lowScore = data.redesigns.find((r) => (r.alignment_score ?? 0) < 50);
 
   const checks = [
@@ -112,6 +118,15 @@ function ReviewPage() {
         : zGaps.length === 0
           ? "Section 7 links each attribute to a specific part of the assessment."
           : `Gaps: ${zGaps.join(" ")} Regenerate the log or complete section 7 before release.`,
+    },
+    {
+      label: `ZNQF Level ${znqf} stated in section 7`,
+      ok: Boolean(log) && nGaps.length === 0,
+      detail: !log
+        ? "Generate the governance log to check the ZNQF level."
+        : nGaps.length === 0
+          ? `Section 7 maps attributes at ZNQF Level ${znqf} (${ZNQF_LEVELS[znqf].qualification}). Verification pending.`
+          : `${nGaps.join(" ")} Regenerate the log before release.`,
     },
   ];
 

@@ -62,6 +62,7 @@ function LogPage() {
           assessmentTitle: data.assessment.title,
           courseCode: data.assessment.course_code ?? undefined,
           subjectArea: data.assessment.subject_area,
+          level: data.assessment.level,
           originalText: assessmentText(data.assessment),
           variants: data.redesigns as any,
           lecturer: {

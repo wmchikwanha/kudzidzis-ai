@@ -4,6 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { ScoringSchema, CulturalSchema, GovLogSchema, validateOutput, parseJsonLoose, type ValidationStatus } from "./aiSchemas";
 import { cleanZimcheMapping } from "./zimcheMapping";
+import { parseZnqfLevel, standardsTableText, ZNQF_LEVELS } from "./standardsMapping";
 
 // The single AI choke point. All model calls go through this server fn so
 // components/pages never see the gateway key and every payload is scanned for
@@ -122,6 +123,7 @@ const GovLogPayload = z.object({
   assessmentTitle: z.string(),
   courseCode: z.string().optional().nullable(),
   subjectArea: z.string(),
+  level: z.string().optional().nullable(),
   originalText: z.string(),
   variants: z.array(z.object({
     variant: z.string(),
@@ -447,6 +449,8 @@ export const aiGenerate = createServerFn({ method: "POST" })
 
     // governance_log
     const p = data.payload;
+    const znqf = parseZnqfLevel(p.level);
+    const standardsBlock = `Standards mapping table (ZNQF × ZIMCHE, verification pending):\n${fenceContext(standardsTableText(znqf))}\n\nSection 7 rule: the zimcheMapping value MUST begin with the line "ZNQF Level ${znqf} — ${ZNQF_LEVELS[znqf].qualification} [VERIFY]", then one line per attribute taken from the table, each naming where it is evidenced in the selected variant. Cite no other ZNQF level.\n\n`;
     const contextBlock = JSON.stringify(
       {
         title: p.assessmentTitle,
@@ -467,7 +471,7 @@ export const aiGenerate = createServerFn({ method: "POST" })
       null,
       2,
     );
-    const r = await chatValidated(GOV_LOG_SYSTEM + FENCE_RULE, fence(contextBlock), GovLogSchema);
+    const r = await chatValidated(GOV_LOG_SYSTEM + FENCE_RULE, standardsBlock + fence(contextBlock), GovLogSchema);
     const parsed = (r.data ?? r.raw) as Record<string, string> | null;
     if (!parsed) throw new Error("Governance log generation returned unparseable JSON after a retry.");
     return {
