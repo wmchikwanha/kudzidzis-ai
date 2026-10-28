@@ -1,3 +1,4 @@
+import { fileGovernanceLog } from "@/lib/ai.functions";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -44,7 +45,7 @@ function LogPage() {
     queryFn: async () => {
       const [a, r, p] = await Promise.all([
         supabase.from("assessments").select("*").eq("id", id).single(),
-        supabase.from("redesigns").select("*").eq("assessment_id", id).order("variant"),
+        supabase.from("redesigns").select("*").eq("assessment_id", id).is("superseded_at", null).order("variant"),
         supabase.from("profiles").select("*").maybeSingle(),
       ]);
       if (a.error) throw a.error;
@@ -74,18 +75,18 @@ function LogPage() {
         const fullHash = await sha256Hex(canonical);
         setFullHashState(fullHash);
         setHash(fullHash.slice(0, 12));
-        await supabase.from("governance_logs").insert({
-          assessment_id: id,
-          user_id: (await supabase.auth.getUser()).data.user!.id,
-          log_json: generated as any,
-          document_hash: fullHash,
-          model_used: generated.model_used ?? null,
-          prompt_version: generated.prompt_version ?? null,
-          validation_status: generated.validation_status ?? "unvalidated",
+        await fileGovernanceLog({
+          data: {
+            assessmentId: id,
+            logJson: generated as unknown as Record<string, unknown>,
+            documentHash: fullHash,
+            modelUsed: generated.model_used ?? null,
+            promptVersion: generated.prompt_version ?? null,
+            validationStatus: generated.validation_status ?? "unvalidated",
+          },
         });
         if (generated.validation_status === "invalid") toast.warning("Log generated but failed strict validation after a retry. Regenerate before filing.");
 
-        await supabase.from("assessments").update({ status: "log_generated" }).eq("id", id);
       } catch (err) {
         toast.error(err instanceof Error ? err.message : "Could not generate log.");
       }

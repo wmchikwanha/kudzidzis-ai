@@ -11,6 +11,8 @@ export interface RedesignInput {
   subjectArea: string;
   courseCode?: string;
   title: string;
+  assessmentId?: string;
+  onlyVariant?: VariantKind;
 }
 
 export interface VariantResult {
@@ -101,6 +103,7 @@ export function stripReplacementMarker(md: string): string {
 
 function toFriendly(err: unknown): never {
   const raw = err instanceof Error ? err.message : String(err);
+  if (raw.includes("RUN_IN_PROGRESS")) throw new Error("A generation is already running for this assessment. Please wait for it to finish.");
   if (raw.includes("ANONYMISATION_VIOLATION")) {
     throw new Error("ANONYMISATION_VIOLATION: this text still contains student identifiers. Return to the anonymisation gate.");
   }
@@ -117,6 +120,8 @@ export async function generateAssessmentVariants(input: RedesignInput): Promise<
           subjectArea: input.subjectArea,
           courseCode: input.courseCode,
           title: input.title,
+          assessmentId: input.assessmentId,
+          onlyVariant: input.onlyVariant,
         },
       },
     });

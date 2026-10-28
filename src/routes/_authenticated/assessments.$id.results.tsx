@@ -41,7 +41,7 @@ function Results() {
     queryFn: async () => {
       const [a, r] = await Promise.all([
         supabase.from("assessments").select("*").eq("id", id).single(),
-        supabase.from("redesigns").select("*").eq("assessment_id", id).order("variant"),
+        supabase.from("redesigns").select("*").eq("assessment_id", id).is("superseded_at", null).order("variant"),
       ]);
       if (a.error) throw a.error;
       if (r.error) throw r.error;
@@ -57,25 +57,13 @@ function Results() {
       subjectArea: data.assessment.subject_area,
       courseCode: data.assessment.course_code ?? undefined,
       title: data.assessment.title,
+      assessmentId: id,
+      onlyVariant: v,
     }).then((all) => all.filter((x) => x.variant === v));
     if (!fresh) {
       setRegenerating(null);
       return toast.error("Could not regenerate");
     }
-    await supabase.from("redesigns").delete().eq("assessment_id", id).eq("variant", v);
-    await supabase.from("redesigns").insert({
-      assessment_id: id,
-      variant: v,
-      content_markdown: fresh.content_markdown,
-      alignment_score: fresh.alignment_score,
-      alignment_rationale: fresh.alignment_rationale,
-      model_used: fresh.model_used,
-      generation_ms: fresh.generation_ms,
-      prompt_version: fresh.prompt_version ?? null,
-      scoring_version: fresh.scoring_version ?? null,
-      validation_status: fresh.validation_status ?? "unvalidated",
-      validation_errors: (fresh.validation_errors ?? []) as any,
-    });
     await qc.invalidateQueries({ queryKey: ["assessment-with-redesigns", id] });
     setRegenerating(null);
     toast.success(`${LABEL[v]} regenerated`);

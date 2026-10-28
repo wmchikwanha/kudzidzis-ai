@@ -43,6 +43,7 @@ function Processing() {
           subjectArea: a.subject_area,
           courseCode: a.course_code ?? undefined,
           title: a.title,
+          assessmentId: id,
         });
       } catch (err) {
         const msg = err instanceof Error ? err.message : "Generation failed.";
@@ -59,24 +60,6 @@ function Processing() {
         await new Promise((r) => setTimeout(r, 250));
       }
 
-      await supabase.from("redesigns").delete().eq("assessment_id", id);
-      const { error: insErr } = await supabase.from("redesigns").insert(
-        variants.map((v) => ({
-          assessment_id: id,
-          variant: v.variant,
-          content_markdown: v.content_markdown,
-          alignment_score: v.alignment_score,
-          alignment_rationale: v.alignment_rationale,
-          model_used: v.model_used,
-          generation_ms: v.generation_ms,
-          prompt_version: v.prompt_version ?? null,
-          scoring_version: v.scoring_version ?? null,
-          validation_status: v.validation_status ?? "unvalidated",
-          validation_errors: (v.validation_errors ?? []) as any,
-        })),
-      );
-      if (insErr) return toast.error(insErr.message);
-      await supabase.from("assessments").update({ status: "variants_generated" }).eq("id", id);
       navigate({ to: "/assessments/$id/results", params: { id } });
     })();
   }, [id, navigate]);

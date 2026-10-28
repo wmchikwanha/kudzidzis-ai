@@ -109,6 +109,8 @@ const VariantsPayload = z.object({
   subjectArea: z.string(),
   courseCode: z.string().optional(),
   title: z.string(),
+  assessmentId: z.string().uuid().optional(),
+  onlyVariant: z.enum(["ai_assisted", "ai_limited", "ai_resistant"]).optional(),
 });
 
 const AlignmentPayload = z.object({
@@ -340,7 +342,23 @@ export const aiGenerate = createServerFn({ method: "POST" })
         )
         .join("\n") || "(no mapping rows configured for this subject area)";
 
-      const kinds: VariantKey[] = ["ai_assisted", "ai_limited", "ai_resistant"];
+      const kinds: VariantKey[] = data.payload.onlyVariant
+        ? [data.payload.onlyVariant]
+        : ["ai_assisted", "ai_limited", "ai_resistant"];
+
+      // Server-owned run: ownership checked through the user's RLS client,
+      // then the run + rows are written with the service role.
+      const assessmentId = data.payload.assessmentId;
+      let runId: string | null = null;
+      const runs = assessmentId ? await import("./runs.server") : null;
+      if (assessmentId && runs) {
+        const { data: own } = await context.supabase.from("assessments").select("id").eq("id", assessmentId).maybeSingle();
+        if (!own) throw new Error("Assessment not found.");
+        runId = await runs.startRun(assessmentId, data.payload.onlyVariant ? `variant_${data.payload.onlyVariant}` : "variants", {
+          model: MODEL, promptVersion: PROMPT_VERSION, appCommit: null,
+        });
+      }
+      try {
 
       const results = await Promise.all(
         kinds.map(async (kind) => {
@@ -393,7 +411,26 @@ export const aiGenerate = createServerFn({ method: "POST" })
         }),
       );
 
-      return { variants: results };
+      if (assessmentId && runs && runId) {
+        await runs.saveRedesigns(assessmentId, runId, null, results.map((r) => ({
+          variant: r.variant,
+          content_markdown: r.content_markdown,
+          alignment_score: r.alignment_score,
+          alignment_rationale: r.alignment_rationale,
+          model_used: r.model_used,
+          generation_ms: r.generation_ms,
+          prompt_version: r.prompt_version,
+          scoring_version: r.scoring_version,
+          validation_status: r.validation_status,
+          validation_errors: r.validation_errors,
+        })));
+        await runs.finishRun(runId);
+      }
+      return { variants: results, run_id: runId };
+      } catch (err) {
+        if (runs && runId) await runs.finishRun(runId, err);
+        throw err;
+      }
     }
 
     if (data.task === "alignment") {
@@ -454,4 +491,37 @@ export const aiGenerate = createServerFn({ method: "POST" })
       validation_status: r.status,
       validation_errors: r.errors,
     };
+  });
+// File a generated governance log. Ownership checked via RLS, write via service role,
+// previous logs superseded (never deleted).
+export const fileGovernanceLog = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    z.object({
+      assessmentId: z.string().uuid(),
+      logJson: z.record(z.unknown()),
+      documentHash: z.string().regex(/^[a-f0-9]{64}$/),
+      modelUsed: z.string().nullable(),
+      promptVersion: z.string().nullable(),
+      validationStatus: z.enum(["valid", "invalid", "unvalidated"]),
+    }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const { data: own } = await context.supabase.from("assessments").select("id").eq("id", data.assessmentId).maybeSingle();
+    if (!own) throw new Error("Assessment not found.");
+    const runs = await import("./runs.server");
+    const runId = await runs.startRun(data.assessmentId, "governance_log", { model: MODEL, promptVersion: PROMPT_VERSION, appCommit: null });
+    try {
+      await runs.saveGovernanceLog({
+        assessmentId: data.assessmentId, userId: context.userId, runId,
+        logJson: data.logJson, documentHash: data.documentHash,
+        modelUsed: data.modelUsed, promptVersion: data.promptVersion, appCommit: null,
+        validationStatus: data.validationStatus,
+      });
+      await runs.finishRun(runId);
+    } catch (err) {
+      await runs.finishRun(runId, err);
+      throw err;
+    }
+    return { ok: true, run_id: runId };
   });

@@ -30,7 +30,7 @@ function ExportPage() {
   const { data } = useQuery({
     queryKey: ["redesigns", id],
     queryFn: async () => {
-      const { data, error } = await supabase.from("redesigns").select("*").eq("assessment_id", id).order("variant");
+      const { data, error } = await supabase.from("redesigns").select("*").eq("assessment_id", id).is("superseded_at", null).order("variant");
       if (error) throw error;
       return data;
     },

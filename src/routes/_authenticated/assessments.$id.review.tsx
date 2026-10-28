@@ -49,7 +49,7 @@ function ReviewPage() {
     queryFn: async () => {
       const [a, r, l] = await Promise.all([
         supabase.from("assessments").select("*").eq("id", id).single(),
-        supabase.from("redesigns").select("*").eq("assessment_id", id).order("variant"),
+        supabase.from("redesigns").select("*").eq("assessment_id", id).is("superseded_at", null).order("variant"),
         supabase
           .from("governance_logs")
           .select("id, document_hash, created_at, log_json")
