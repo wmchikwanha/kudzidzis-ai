@@ -9,3 +9,4 @@
 - [ ] 7. Hygiene: lockfile, engines, tests
 - [x] Follow-up: generation_runs SELECT-only; 'unvalidated' default, existing rows 'legacy' + UI note; case-insensitive national ID + backfill + lowercase test
 - [ ] Step two: drop original_text — blocked on user confirming redacted_text
+- [x] ZNQF × ZIMCHE mapping table → log section 7 + QA readiness

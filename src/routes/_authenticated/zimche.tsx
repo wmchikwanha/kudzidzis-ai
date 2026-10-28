@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { ZIMCHE_ATTRIBUTES, coveredAttributes } from "@/lib/zimcheMapping";
+import { standardsTable, ZNQF_LEVELS, DEFAULT_ZNQF_LEVEL } from "@/lib/standardsMapping";
 
 export const Route = createFileRoute("/_authenticated/zimche")({
   head: () => ({
@@ -62,6 +63,39 @@ function ZimcheTracker() {
           the current ZIMCHE framework.
         </p>
       </div>
+
+      <Card className="mb-6 overflow-x-auto p-5">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-lg text-primary" style={{ fontFamily: "'Fraunces', serif", fontWeight: 600 }}>
+            ZNQF × ZIMCHE mapping table
+          </h2>
+          <span className="text-xs text-muted-foreground">
+            Shown at ZNQF Level {DEFAULT_ZNQF_LEVEL} ({ZNQF_LEVELS[DEFAULT_ZNQF_LEVEL].qualification}). Feeds section 7 of every governance log.
+          </span>
+        </div>
+        <table className="w-full text-left text-sm">
+          <thead className="text-xs uppercase tracking-wide text-muted-foreground">
+            <tr>
+              <th className="py-2 pr-3">Graduate attribute</th>
+              <th className="py-2 pr-3">ZNQF expectation</th>
+              <th className="py-2 pr-3">Evidence in the assessment</th>
+              <th className="py-2">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {standardsTable(DEFAULT_ZNQF_LEVEL).map((r) => (
+              <tr key={r.attributeId} className="border-t border-border align-top">
+                <td className="py-2 pr-3 font-medium">
+                  {r.attribute} {r.core && <Badge variant="secondary" className="ml-1">Core</Badge>}
+                </td>
+                <td className="py-2 pr-3 text-muted-foreground">{r.expectation}</td>
+                <td className="py-2 pr-3 text-muted-foreground">{r.evidence}</td>
+                <td className="py-2"><Badge variant="outline">Verification pending</Badge></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Card>
 
       {isLoading ? (
         <div className="text-sm text-muted-foreground">Loading…</div>
