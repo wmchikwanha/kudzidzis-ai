@@ -4,7 +4,7 @@
 - [x] 2. Store redacted text only (additive; drop original_text waits on user confirmation)
 - [x] 3. Prompt-injection fencing
 - [x] 4. Strict Zod output validation + retry + invalid state
-- [ ] 5. Generation runs written by server (service role), idempotent, supersede not delete
+- [x] 5. Generation runs written by server (service role), idempotent, supersede not delete
 - [ ] 6. PROMPT_VERSION (constant added) + APP_COMMIT stored on every redesign/log
 - [ ] 7. Hygiene: lockfile, engines, tests
 - [x] Follow-up: generation_runs SELECT-only; 'unvalidated' default, existing rows 'legacy' + UI note; case-insensitive national ID + backfill + lowercase test

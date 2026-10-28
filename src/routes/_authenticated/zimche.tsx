@@ -28,6 +28,7 @@ function ZimcheTracker() {
       const { data, error } = await supabase
         .from("governance_logs")
         .select("assessment_id, created_at, log_json, assessments(title, course_code)")
+        .is("superseded_at", null)
         .order("created_at", { ascending: false });
       if (error) throw error;
       // Latest log per assessment only.
