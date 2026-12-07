@@ -1,51 +1,83 @@
-# AI Exam Adapt
+# KudzidzisAI
 
-READ UP AND EXECUTE THE 1ST PROMPT IN MY SEMINAL PROJECT AS ATTACHED.                                                             What is KudzidzisAI?
-KudzidzisAI  is a specialized software tool designed to help university lecturers in Zimbabwe adapt their exams and assignments for the "AI Era."
+## Teacher-controlled assessment redesign for Zimbabwean higher education
 
-Right now, lecturers are panicking because students are using AI (like ChatGPT) to cheat, and lecturers themselves are nervous about using AI to help design tests because they fear it might look unprofessional or get them in trouble. This app acts as a career-protection tool that solves both problems.
+KudzidzisAI is a research and design prototype that helps university lecturers reconsider assessment in the generative-AI era without reducing the problem to unreliable AI detection.
 
-How does it work?
-A lecturer takes an existing, old-fashioned exam question and pastes it into the app. The app then instantly generates three brand-new versions of that assignment:
+It starts with an existing assessment and helps an academic examine how the task can produce stronger evidence of learning, judgement, verification, process and responsible use of AI. The aim is not to automate academic judgement, but to make assessment choices more deliberate, contextual and accountable.
 
-AI-Assisted: The student is required to use AI, but they are graded on their ability to fact-check the AI, spot its mistakes, and think critically.
+> **Status:** research prototype for controlled demonstration and validation planning. Generated outputs are drafts for qualified academic review. KudzidzisAI does not certify compliance, determine misconduct, replace institutional policy or guarantee that an assessment is resistant to AI misuse.
 
-AI-Limited: The test is split in half—one part allows AI (like an open-book test), and the other part bans it entirely.
+**Live demonstration:** [kudzidzis-ai.lovable.app](https://kudzidzis-ai.lovable.app)
 
-AI-Resistant: A hands-on, oral, or in-person assignment where using AI is impossible (like a presentation or a practical experiment).
+## Related publication
 
-What makes it special for Zimbabwe?
-The app is built specifically for Zimbabwean higher education. If a lecturer uploads a test that uses American examples (like "Wall Street" or "Amazon"), the app automatically rewrites it to use local, relatable examples (like "Mbare Musika" or local mobile networks like Econet). This ensures students are actually learning about their own economy and environment.
+**[Seeing the thinking, not just the product: design of KudzidzisAI, a teacher-controlled tool for redesigning school-based project assessment in the generative AI era in Zimbabwe](https://doi.org/10.5281/zenodo.23601136)**
 
-The "Governance Log" (The Legal Shield)
-This is the app's most important feature. After creating the new tests, the app generates a formal, official-looking PDF document called a "Faculty AI Governance Log."
-Think of this as a paper trail. It documents exactly what the lecturer did, why they did it, and proves to their boss, the university board, or auditors that the lecturer is using AI responsibly and professionally. It turns a scary, hidden experiment into documented, best-practice teaching.
+The publication explains the design rationale and intended Zimbabwean context. The repository is an evolving implementation artefact and should not be read as evidence that the approach has already been institutionally or empirically validated.
 
-Privacy and Practicality
+## How the workflow works
 
-Strict Privacy: The app has a built-in "alarm system." If a lecturer accidentally tries to paste a test that contains student names, ID numbers, or phone numbers, the app refuses to process it and tells them to remove the names first. It never stores student data.
+A lecturer can use the prototype to:
 
-WhatsApp Ready: Because internet data is expensive in Zimbabwe and students rely on WhatsApp, the app can convert the new assignments into plain-text formats that are perfectly sized to be copy-pasted directly into class WhatsApp groups.
+1. capture an existing assessment and its educational context;
+2. identify and remove avoidable personal or student information before processing;
+3. compare three redesign stances:
+   - **AI-Assisted** — students use AI but must verify, critique and document their judgement;
+   - **AI-Limited** — AI is permitted for defined parts of the task and restricted for others; and
+   - **AI-Resistant** — the design relies more heavily on live, practical, oral or process-based evidence;
+4. localise generic examples and assessment language to a Zimbabwean educational context;
+5. review the implications through Zimbabwe Council for Higher Education (ZIMCHE)-oriented mapping and gap-checking; and
+6. produce a structured judgement trail or faculty governance record for human review and institutional discussion.
 
-This project was built with [Lovable](https://lovable.dev).
+The prototype also explores plain-text and WhatsApp-oriented output for settings where bandwidth, device access and data cost affect how assessment materials are shared.
 
-**Live app**: https://kudzidzis-ai.lovable.app
+## What makes the approach different
 
-## Build with Lovable
+- **Redesign rather than detection:** the central response is to improve the assessment conditions and evidence of learning, not to claim that an automated detector can reliably identify authorship.
+- **Process evidence:** drafts, verification, decisions, prompt use, feedback response and oral or practical evidence can become part of the assessment conversation.
+- **Explicit alternatives:** academics can compare different levels of AI permission against the same learning purpose.
+- **Contextual relevance:** examples and scenarios can be examined for fit with Zimbabwean learners and institutions rather than importing assumptions from another setting.
+- **Governance trail:** the workflow records the rationale, choices, limitations and human decision points that would otherwise remain invisible.
+- **Practical distribution:** outputs can be shaped for lower-bandwidth communication channels where appropriate.
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/8b000ccc-d44d-401e-a96d-4e4b4cb9e24a).
+## Safety, privacy and academic boundaries
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+KudzidzisAI should be used only with synthetic, de-identified or institutionally authorised demonstration material. Do not upload student names, student numbers, contact details, confidential assessment data or other personal information to an unapproved environment.
+
+The application is not an AI detector, plagiarism adjudicator or automatic misconduct finding system. Its generated suggestions may be wrong, incomplete, biased or unsuitable for a particular discipline. A qualified academic remains responsible for the final assessment design, educational judgement, accessibility, fairness, privacy and institutional approval.
+
+The ZIMCHE mapping and gap-checking features are aids to structured review. They do not constitute legal advice, accreditation advice or a certification of compliance. Current policies, standards and institutional requirements must be checked against authoritative sources.
+
+## Technical direction
+
+KudzidzisAI is a Vite/React/TypeScript prototype using TanStack Start, Supabase and server-side AI gateway patterns. The repository includes foundations for:
+
+- authenticated assessment workflows;
+- browser-side file and text handling;
+- privacy and anonymisation checks;
+- structured AI task processing;
+- assessment variants and review stages;
+- judgement-trail and governance-log generation;
+- ZIMCHE-oriented mapping;
+- sample questions and guided product tours; and
+- text/WhatsApp-oriented output pathways.
+
+These are prototype capabilities and architectural explorations. They do not establish production readiness, institutional security approval, assessment validity or educational effectiveness.
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Requirements: Node.js and npm.
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+git clone https://github.com/wmchikwanha/kudzidzis-ai.git
+cd kudzidzis-ai
+npm install
 npm run dev
 ```
+
+For a local demonstration, use synthetic assessment material only and review the prototype’s privacy and governance boundaries before processing any content.
+
+## Author
+
+Walter M. Chikwanha · [ORCID 0000-0002-1822-2168](https://orcid.org/0000-0002-1822-2168)
