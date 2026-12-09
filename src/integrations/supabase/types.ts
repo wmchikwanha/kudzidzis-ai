@@ -22,7 +22,7 @@ export type Database = {
           level: string
           original_text: string
           redacted_text: string | null
-          redaction_summary: Json
+          redaction_summary: NonNullable<Json>
           source_file_name: string | null
           source_sha256: string | null
           status: Database["public"]["Enums"]["assessment_status"]
@@ -30,6 +30,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           course_code?: string | null
           created_at?: string
@@ -37,7 +38,7 @@ export type Database = {
           level?: string
           original_text: string
           redacted_text?: string | null
-          redaction_summary?: Json
+          redaction_summary?: NonNullable<Json>
           source_file_name?: string | null
           source_sha256?: string | null
           status?: Database["public"]["Enums"]["assessment_status"]
@@ -52,7 +53,7 @@ export type Database = {
           level?: string
           original_text?: string
           redacted_text?: string | null
-          redaction_summary?: Json
+          redaction_summary?: NonNullable<Json>
           source_file_name?: string | null
           source_sha256?: string | null
           status?: Database["public"]["Enums"]["assessment_status"]
@@ -70,6 +71,7 @@ export type Database = {
           western_pattern: string
           zimbabwean_replacement: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           subject_area?: Database["public"]["Enums"]["subject_area"] | null
@@ -100,6 +102,7 @@ export type Database = {
           started_at: string | null
           status: Database["public"]["Enums"]["run_status"]
         }
+        ComputedFields: never
         Insert: {
           app_commit?: string | null
           assessment_id: string
@@ -143,7 +146,7 @@ export type Database = {
           created_at: string
           document_hash: string
           id: string
-          log_json: Json
+          log_json: NonNullable<Json>
           model_used: string | null
           prompt_version: string | null
           run_id: string | null
@@ -151,13 +154,14 @@ export type Database = {
           user_id: string
           validation_status: string
         }
+        ComputedFields: never
         Insert: {
           app_commit?: string | null
           assessment_id: string
           created_at?: string
           document_hash: string
           id?: string
-          log_json: Json
+          log_json: NonNullable<Json>
           model_used?: string | null
           prompt_version?: string | null
           run_id?: string | null
@@ -171,7 +175,7 @@ export type Database = {
           created_at?: string
           document_hash?: string
           id?: string
-          log_json?: Json
+          log_json?: NonNullable<Json>
           model_used?: string | null
           prompt_version?: string | null
           run_id?: string | null
@@ -204,6 +208,7 @@ export type Database = {
           id: string
           institution: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           department?: string | null
@@ -239,6 +244,7 @@ export type Database = {
           validation_status: string
           variant: Database["public"]["Enums"]["variant_type"]
         }
+        ComputedFields: never
         Insert: {
           alignment_rationale?: string | null
           alignment_score: number
@@ -300,6 +306,7 @@ export type Database = {
           institution: string | null
           role: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
