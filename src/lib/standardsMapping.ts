@@ -2,6 +2,7 @@
 // the QA readiness check. Every row is 'pending' verification against the
 // official ZNQF level descriptors and ZIMCHE framework: shown, never asserted.
 import { ZIMCHE_ATTRIBUTES } from "./zimcheMapping";
+import { sourceContext } from "./zimcheSource";
 
 export type ZnqfLevel = 5 | 6 | 7 | 8 | 9 | 10;
 
@@ -66,7 +67,7 @@ export function standardsTable(level: ZnqfLevel): StandardsRow[] {
 
 /** Compact text form for the AI prompt context. */
 export function standardsTableText(level: ZnqfLevel): string {
-  return standardsTable(level)
+  return sourceContext() + "\nPilot capability table (not an official attribute list):\n" + standardsTable(level)
     .map((r) => `${r.attribute}${r.core ? " [CORE]" : ""} | ZNQF L${r.znqfLevel}: ${ZNQF_LEVELS[level].demand} | evidence: ${r.evidence}`)
     .join("\n");
 }

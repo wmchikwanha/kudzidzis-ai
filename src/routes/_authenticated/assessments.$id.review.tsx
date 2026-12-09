@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
 import { StepIndicator } from "@/components/StepIndicator";
 import { zimcheGaps } from "@/lib/zimcheMapping";
+import { sourceReadinessGaps } from "@/lib/zimcheSource";
 import { parseZnqfLevel, znqfGaps, ZNQF_LEVELS } from "@/lib/standardsMapping";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -53,12 +54,14 @@ function ReviewPage() {
         supabase.from("redesigns").select("*").eq("assessment_id", id).is("superseded_at", null).order("variant"),
         supabase
           .from("governance_logs")
-          .select("id, document_hash, created_at, log_json")
+          .select("id, document_hash, created_at, log_json, validation_status")
           .eq("assessment_id", id)
+          .is("superseded_at", null)
           .order("created_at", { ascending: false }),
       ]);
       if (a.error) throw a.error;
       if (r.error) throw r.error;
+      if (l.error) throw l.error;
       return { assessment: a.data, redesigns: r.data ?? [], logs: l.data ?? [] };
     },
   });
@@ -72,6 +75,7 @@ function ReviewPage() {
 
   const flags = scanText(assessmentText(data.assessment));
   const log = data.logs[0];
+  const sourceGaps = sourceReadinessGaps((log?.log_json as { standards_reference?: unknown } | undefined)?.standards_reference);
   const zGaps = zimcheGaps(
     (log?.log_json as { sections?: { zimcheMapping?: string } } | undefined)?.sections?.zimcheMapping,
   );
@@ -111,13 +115,23 @@ function ReviewPage() {
         : "No governance log generated yet.",
     },
     {
-      label: "ZIMCHE graduate attributes mapped",
+      label: "Pilot capability evidence mapped",
       ok: Boolean(log) && zGaps.length === 0,
       detail: !log
         ? "Generate the governance log to check section 7."
         : zGaps.length === 0
-          ? "Section 7 links each attribute to a specific part of the assessment."
+          ? "Section 7 links the pilot capabilities to assessment evidence; this does not verify an official attribute list."
           : `Gaps: ${zGaps.join(" ")} Regenerate the log or complete section 7 before release.`,
+    },
+    {
+      label: "Official attribute source verified",
+      ok: Boolean(log) && sourceGaps.length === 0,
+      detail: sourceGaps.join(" "),
+    },
+    {
+      label: "AI outputs validated",
+      ok: Boolean(log) && log?.validation_status === "valid" && data.redesigns.length === 3 && data.redesigns.every((r) => r.validation_status === "valid"),
+      detail: "Every variant and the current governance log must pass output validation; legacy, unvalidated and invalid outputs cannot clear QA.",
     },
     {
       label: `ZNQF Level ${znqf} stated in section 7`,
@@ -155,9 +169,7 @@ function ReviewPage() {
           <Link to="/assessments/$id/log" params={{ id }}>
             <Button variant="outline">Governance log</Button>
           </Link>
-          <Link to="/assessments/$id/export" params={{ id }}>
-            <Button disabled={!ready}>{ready ? "Approve & export" : "Export blocked"}</Button>
-          </Link>
+          {ready ? <Link to="/assessments/$id/export" params={{ id }}><Button>Approve & export</Button></Link> : <Button disabled>Export blocked</Button>}
         </div>
       </div>
 

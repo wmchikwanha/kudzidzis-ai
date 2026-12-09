@@ -10,3 +10,5 @@
 - [x] Follow-up: generation_runs SELECT-only; 'unvalidated' default, existing rows 'legacy' + UI note; case-insensitive national ID + backfill + lowercase test
 - [ ] Step two: drop original_text — blocked on user confirming redacted_text
 - [x] ZNQF × ZIMCHE mapping table → log section 7 + QA readiness
+- [ ] Verify official ZIMCHE source and replace unsupported attribute claims across tracker, section 7 and QA readiness
+- [ ] Test source-aware mapping checks and verify tracker → governance log → QA review

@@ -66,6 +66,7 @@ export interface LogDocument {
   validation_errors?: string[];
   prompt_version?: string;
   model_used?: string;
+  standards_reference?: { version: string; title: string; url: string; attributeListVerified: boolean };
 }
 
 export interface Replacement { from: string; to: string; note?: string }
@@ -167,7 +168,7 @@ export async function generateGovernanceLog(input: LogInput): Promise<LogDocumen
           },
         },
       },
-    })) as { sections: LogDocument["sections"]; validation_status: "valid" | "invalid"; validation_errors: string[]; prompt_version: string; model_used: string };
+    })) as { sections: LogDocument["sections"]; validation_status: "valid" | "invalid"; validation_errors: string[]; prompt_version: string; model_used: string; standards_reference: LogDocument["standards_reference"] };
     return {
       generatedAt: new Date().toISOString(),
       raw: input,
@@ -176,6 +177,7 @@ export async function generateGovernanceLog(input: LogInput): Promise<LogDocumen
       validation_errors: res.validation_errors,
       prompt_version: res.prompt_version,
       model_used: res.model_used,
+      standards_reference: res.standards_reference,
     };
   } catch (err) {
     toFriendly(err);
