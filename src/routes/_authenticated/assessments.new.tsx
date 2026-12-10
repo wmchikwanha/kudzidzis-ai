@@ -17,7 +17,7 @@ import { z } from "zod";
 import { setPendingText } from "@/lib/pendingText";
 
 export const Route = createFileRoute("/_authenticated/assessments/new")({
-  head: () => ({ meta: [{ title: "New assessment — KudzidzisAI" }] }),
+  head: () => ({ meta: [{ title: "New assessment — KudzidzisAI" }, { name: "description", content: "Capture a tertiary assessment for privacy checking and AI-era redesign." }, { property: "og:title", content: "New assessment — KudzidzisAI" }, { property: "og:description", content: "Capture a tertiary assessment for privacy checking and AI-era redesign." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: NewAssessment,
 });
 

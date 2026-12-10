@@ -21,7 +21,7 @@ const LABEL: Record<Variant, string> = {
 };
 
 export const Route = createFileRoute("/_authenticated/assessments/$id/export")({
-  head: () => ({ meta: [{ title: "WhatsApp export — KudzidzisAI" }] }),
+  head: () => ({ meta: [{ title: "WhatsApp export — KudzidzisAI" }, { name: "description", content: "Prepare redesigned assessments and judgement trail templates for WhatsApp sharing." }, { property: "og:title", content: "WhatsApp export — KudzidzisAI" }, { property: "og:description", content: "Prepare redesigned assessments and judgement trail templates for WhatsApp sharing." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: ExportPage,
 });
 

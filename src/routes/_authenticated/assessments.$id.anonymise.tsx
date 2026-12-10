@@ -22,7 +22,7 @@ import { sha256Hex } from "@/lib/hash";
 import { takePendingText, clearPendingText } from "@/lib/pendingText";
 
 export const Route = createFileRoute("/_authenticated/assessments/$id/anonymise")({
-  head: () => ({ meta: [{ title: "Privacy check — KudzidzisAI" }] }),
+  head: () => ({ meta: [{ title: "Privacy check — KudzidzisAI" }, { name: "description", content: "Review and remove sensitive identifiers before generating assessment variants." }, { property: "og:title", content: "Privacy check — KudzidzisAI" }, { property: "og:description", content: "Review and remove sensitive identifiers before generating assessment variants." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: AnonymisePage,
 });
 

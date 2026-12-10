@@ -26,7 +26,7 @@ const LABEL: Record<VariantKind, string> = {
 };
 
 export const Route = createFileRoute("/_authenticated/assessments/$id/results")({
-  head: () => ({ meta: [{ title: "Results — KudzidzisAI" }] }),
+  head: () => ({ meta: [{ title: "Assessment results — KudzidzisAI" }, { name: "description", content: "Review three redesigned variants, alignment scores and judgement trail evidence." }, { property: "og:title", content: "Assessment results — KudzidzisAI" }, { property: "og:description", content: "Review three redesigned variants, alignment scores and judgement trail evidence." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Results,
 });
 

@@ -14,7 +14,7 @@ import { toast } from "sonner";
 import { assessmentText } from "@/lib/pendingText";
 
 export const Route = createFileRoute("/_authenticated/assessments/$id/log")({
-  head: () => ({ meta: [{ title: "Governance Log — KudzidzisAI" }] }),
+  head: () => ({ meta: [{ title: "Governance Log — KudzidzisAI" }, { name: "description", content: "Read and download the Faculty AI Governance Log with source-aware section 7 mapping." }, { property: "og:title", content: "Governance Log — KudzidzisAI" }, { property: "og:description", content: "Read and download the Faculty AI Governance Log with source-aware section 7 mapping." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: LogPage,
 });
 
@@ -158,7 +158,7 @@ function LogPage() {
     write("4. AI Tools Considered and Used", doc.sections.aiToolsConsidered);
     write("5. Pedagogical Justification", doc.sections.pedagogicalJustification);
     write("6. Workforce Alignment Reasoning", doc.sections.workforceAlignment);
-    write("7. ZIMCHE Graduate Attributes Mapping", doc.sections.zimcheMapping || "[LECTURER TO CONFIRM ATTRIBUTES]");
+    write("7. ZIMCHE QA Reference and Pilot Capability Mapping", doc.sections.zimcheMapping || "[LECTURER TO CONFIRM ATTRIBUTES]");
     write("8. Integrity and Fairness Considerations", doc.sections.integrityFairness);
     write("9. Declaration", doc.sections.declaration);
 
@@ -277,7 +277,7 @@ function LogPage() {
               ["4. AI Tools Considered and Used", doc.sections.aiToolsConsidered],
               ["5. Pedagogical Justification", doc.sections.pedagogicalJustification],
               ["6. Workforce Alignment Reasoning", doc.sections.workforceAlignment],
-              ["7. ZIMCHE Graduate Attributes Mapping", doc.sections.zimcheMapping || "[LECTURER TO CONFIRM ATTRIBUTES]"],
+              ["7. ZIMCHE QA Reference and Pilot Capability Mapping", doc.sections.zimcheMapping || "[LECTURER TO CONFIRM ATTRIBUTES]"],
               ["8. Integrity and Fairness Considerations", doc.sections.integrityFairness],
               ["9. Declaration", doc.sections.declaration],
             ] as const

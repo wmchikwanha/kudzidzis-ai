@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { assessmentText } from "@/lib/pendingText";
 
 export const Route = createFileRoute("/_authenticated/assessments/$id/processing")({
-  head: () => ({ meta: [{ title: "Redesigning… — KudzidzisAI" }] }),
+  head: () => ({ meta: [{ title: "Assessment generation — KudzidzisAI" }, { name: "description", content: "Generate AI-assisted, AI-limited and AI-resistant assessment variants." }, { property: "og:title", content: "Assessment generation — KudzidzisAI" }, { property: "og:description", content: "Generate AI-assisted, AI-limited and AI-resistant assessment variants." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Processing,
 });
 

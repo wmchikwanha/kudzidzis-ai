@@ -10,5 +10,6 @@
 - [x] Follow-up: generation_runs SELECT-only; 'unvalidated' default, existing rows 'legacy' + UI note; case-insensitive national ID + backfill + lowercase test
 - [ ] Step two: drop original_text — blocked on user confirming redacted_text
 - [x] ZNQF × ZIMCHE mapping table → log section 7 + QA readiness
-- [ ] Verify official ZIMCHE source and replace unsupported attribute claims across tracker, section 7 and QA readiness
-- [ ] Test source-aware mapping checks and verify tracker → governance log → QA review
+- [x] Verify official ZIMCHE QA source and replace unsupported attribute claims across tracker, section 7 and QA readiness
+- [x] Test source-aware mapping checks and verify sample generation → governance log PDF → QA review → tracker
+- [ ] Populate a verified official graduate-attribute list — blocked on an approved ZIMCHE or institution/programme document; QA standards cannot substitute for it

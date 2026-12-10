@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 
 export const Route = createFileRoute("/")({
+  head: () => ({ meta: [{ title: "KudzidzisAI — Faculty AI Governance Workbench" }, { name: "description", content: "Redesign Zimbabwean tertiary assessments for the AI era and document lecturer judgement." }, { property: "og:title", content: "KudzidzisAI — Faculty AI Governance Workbench" }, { property: "og:description", content: "Redesign Zimbabwean tertiary assessments for the AI era and document lecturer judgement." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Landing,
 });
 

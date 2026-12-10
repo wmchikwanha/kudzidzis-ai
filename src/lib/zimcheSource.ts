@@ -1,12 +1,12 @@
 // Official QA standards are not a nationwide graduate-attribute taxonomy.
 // Keep provenance separate from the pilot capability list and AI-generated text.
 export const ZIMCHE_SOURCE = {
-  version: "zimche-qa-october-2022-reviewed-2026-10-30",
+  version: "zimche-qa-october-2022-reviewed-2026-12-10",
   title: "Quality Assurance Standards for Higher Education",
   edition: "Revised October 2022",
   url: "https://zimche.ac.zw/wp-content/uploads/2026/03/ZIMCHE-STANDARDS-Final-REVISED-Version-OCTOBER-2022-Copy.pdf",
   pages: "1–2 (official index); 17–21 (curriculum, teaching and assessment)",
-  checkedOn: "2026-10-30",
+  checkedOn: "2026-12-10",
   attributeListVerified: false,
   limitation: "A national ZIMCHE graduate-attribute list has not been verified. The nine pilot capabilities are not an official ZIMCHE list.",
 } as const;
