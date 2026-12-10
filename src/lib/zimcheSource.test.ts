@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { ZIMCHE_SOURCE, ZIMCHE_QA_STANDARDS, sourceReadinessGaps } from "./zimcheSource";
+import {
+  APPROVED_ATTRIBUTE_SOURCE_AVAILABLE,
+  ZIMCHE_SOURCE,
+  ZIMCHE_QA_STANDARDS,
+  formalClearanceGaps,
+  pilotExportGaps,
+  sourceReadinessGaps,
+} from "./zimcheSource";
 import { coveredAttributes, zimcheGaps } from "./zimcheMapping";
 
 describe("official ZIMCHE source boundary", () => {
@@ -8,10 +15,21 @@ describe("official ZIMCHE source boundary", () => {
     expect(ZIMCHE_QA_STANDARDS[11]).toBe("Student Assessment");
     expect(ZIMCHE_SOURCE.attributeListVerified).toBe(false);
   });
-  it("cannot clear formal readiness with a current but unverified source", () => {
-    expect(sourceReadinessGaps(ZIMCHE_SOURCE)).toHaveLength(1);
+  it("records that no approved attribute document is held", () => {
+    expect(APPROVED_ATTRIBUTE_SOURCE_AVAILABLE).toBe(false);
   });
-  it("requires regeneration of old source-free logs", () => {
+  it("never clears formal readiness with a current but unverified source", () => {
+    expect(formalClearanceGaps(ZIMCHE_SOURCE)).toHaveLength(1);
+  });
+  it("blocks a pilot export when the log predates the source review", () => {
+    expect(pilotExportGaps(undefined)).toHaveLength(1);
+    expect(pilotExportGaps(ZIMCHE_SOURCE)).toHaveLength(0);
+  });
+  it("keeps the standing attribute-source limitation out of the pilot gaps", () => {
+    expect(pilotExportGaps(ZIMCHE_SOURCE).join(" ")).not.toContain("graduate-attribute list");
+  });
+  it("requires regeneration of old source-free logs for both tiers", () => {
+    expect(formalClearanceGaps(undefined)).toHaveLength(2);
     expect(sourceReadinessGaps(undefined)).toHaveLength(2);
   });
   it("does not count an attribute name without evidence", () => {

@@ -5,7 +5,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
 import { StepIndicator } from "@/components/StepIndicator";
 import { zimcheGaps } from "@/lib/zimcheMapping";
-import { sourceReadinessGaps } from "@/lib/zimcheSource";
+import {
+  APPROVED_ATTRIBUTE_SOURCE_AVAILABLE,
+  APPROVED_ATTRIBUTE_SOURCE_WHERE,
+  formalClearanceGaps,
+  pilotExportGaps,
+} from "@/lib/zimcheSource";
 import { parseZnqfLevel, znqfGaps, ZNQF_LEVELS } from "@/lib/standardsMapping";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -75,7 +80,9 @@ function ReviewPage() {
 
   const flags = scanText(assessmentText(data.assessment));
   const log = data.logs[0];
-  const sourceGaps = sourceReadinessGaps((log?.log_json as { standards_reference?: unknown } | undefined)?.standards_reference);
+  const reference = (log?.log_json as { standards_reference?: unknown } | undefined)?.standards_reference;
+  const pilotGaps = pilotExportGaps(reference);
+  const formalGaps = formalClearanceGaps(reference);
   const zGaps = zimcheGaps(
     (log?.log_json as { sections?: { zimcheMapping?: string } } | undefined)?.sections?.zimcheMapping,
   );
@@ -124,9 +131,13 @@ function ReviewPage() {
           : `Gaps: ${zGaps.join(" ")} Regenerate the log or complete section 7 before release.`,
     },
     {
-      label: "Official attribute source verified",
-      ok: Boolean(log) && sourceGaps.length === 0,
-      detail: sourceGaps.join(" "),
+      label: "Section 7 uses the current source reference",
+      ok: Boolean(log) && pilotGaps.length === 0,
+      detail: !log
+        ? "Generate the governance log to check the source reference."
+        : pilotGaps.length === 0
+          ? "Section 7 was written against the reviewed ZIMCHE QA source."
+          : `${pilotGaps.join(" ")} Regenerate the log before export.`,
     },
     {
       label: "AI outputs validated",
@@ -145,6 +156,7 @@ function ReviewPage() {
   ];
 
   const ready = checks.every((c) => c.ok);
+  const formalReady = ready && formalGaps.length === 0;
 
   return (
     <AppShell>
@@ -169,7 +181,13 @@ function ReviewPage() {
           <Link to="/assessments/$id/log" params={{ id }}>
             <Button variant="outline">Governance log</Button>
           </Link>
-          {ready ? <Link to="/assessments/$id/export" params={{ id }}><Button>Approve & export</Button></Link> : <Button disabled>Export blocked</Button>}
+          {ready ? (
+            <Link to="/assessments/$id/export" params={{ id }}>
+              <Button>Export · pilot</Button>
+            </Link>
+          ) : (
+            <Button disabled>Export blocked</Button>
+          )}
         </div>
       </div>
 
@@ -182,7 +200,7 @@ function ReviewPage() {
           </Badge>
           <span className="text-sm text-muted-foreground">
             {ready
-              ? "All readiness checks pass. This redesign can be released to students."
+              ? "All pilot checks pass. Export is available as a pilot record; formal clearance is a separate step."
               : "One or more readiness checks fail. Resolve them before export."}
           </span>
         </div>
@@ -204,6 +222,15 @@ function ReviewPage() {
             </li>
           ))}
         </ul>
+        <div className="mt-4 border-t border-border pt-3 text-xs">
+          <div className="font-medium text-foreground">
+            {formalReady ? "Formal clearance: available" : "Formal clearance: unavailable"}
+          </div>
+          <p className="mt-1 text-muted-foreground">
+            {formalGaps.join(" ")}
+            {!APPROVED_ATTRIBUTE_SOURCE_AVAILABLE && ` ${APPROVED_ATTRIBUTE_SOURCE_WHERE}`}
+          </p>
+        </div>
       </Card>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">

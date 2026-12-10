@@ -9,7 +9,7 @@ import { useState } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ZIMCHE_ATTRIBUTES, coveredAttributes } from "@/lib/zimcheMapping";
 import { standardsTable, ZNQF_LEVELS, DEFAULT_ZNQF_LEVEL, type ZnqfLevel } from "@/lib/standardsMapping";
-import { ZIMCHE_SOURCE, ZIMCHE_QA_STANDARDS } from "@/lib/zimcheSource";
+import { APPROVED_ATTRIBUTE_SOURCE_WHERE, ZIMCHE_SOURCE, ZIMCHE_QA_STANDARDS } from "@/lib/zimcheSource";
 
 export const Route = createFileRoute("/_authenticated/zimche")({
   head: () => ({
@@ -64,7 +64,12 @@ function ZimcheTracker() {
 
       <section className="mb-6 border-l-4 border-accent bg-accent/5 p-5">
         <h2 className="font-semibold">Official graduate-attribute list: not verified</h2>
-        <p className="mt-2 text-sm text-muted-foreground">{ZIMCHE_SOURCE.limitation} Formal readiness remains blocked until an approved institution/programme attribute source is available.</p>
+        <p className="mt-2 text-sm text-muted-foreground">{ZIMCHE_SOURCE.limitation}</p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          No approved institution/programme attribute document is held, so formal clearance is unavailable in this tool.
+          Pilot records can still be generated, filed and exported — they are labelled as pilot evidence, not accreditation.
+        </p>
+        <p className="mt-2 text-sm text-muted-foreground">{APPROVED_ATTRIBUTE_SOURCE_WHERE}</p>
         <a className="mt-2 inline-block text-sm text-primary underline" href={ZIMCHE_SOURCE.url} target="_blank" rel="noreferrer">Official ZIMCHE QA standards · {ZIMCHE_SOURCE.edition}</a>
         <p className="mt-1 text-xs text-muted-foreground">Reviewed {ZIMCHE_SOURCE.checkedOn}. Pages {ZIMCHE_SOURCE.pages}. The index and body contain numbering differences; section names and pages are the reference.</p>
       </section>

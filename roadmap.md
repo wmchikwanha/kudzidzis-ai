@@ -12,4 +12,5 @@
 - [x] ZNQF × ZIMCHE mapping table → log section 7 + QA readiness
 - [x] Verify official ZIMCHE QA source and replace unsupported attribute claims across tracker, section 7 and QA readiness
 - [x] Test source-aware mapping checks and verify sample generation → governance log PDF → QA review → tracker
-- [ ] Populate a verified official graduate-attribute list — blocked on an approved ZIMCHE or institution/programme document; QA standards cannot substitute for it
+- [x] Confirm whether an approved attribute document exists — user holds none (2026-12-10); formal clearance stays unavailable, pilot export unblocked
+- [ ] Populate a verified official graduate-attribute list — blocked: no approved ZIMCHE or institution/programme document is held; QA standards cannot substitute for it
