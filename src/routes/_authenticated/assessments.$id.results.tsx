@@ -15,7 +15,9 @@ import {
 } from "@/lib/aiProvider";
 import { StepIndicator } from "@/components/StepIndicator";
 import { JudgementTrailPack } from "@/components/JudgementTrailPack";
+import { LegacyNote } from "@/components/LegacyNote";
 import { toast } from "sonner";
+import { assessmentText } from "@/lib/pendingText";
 
 const LABEL: Record<VariantKind, string> = {
   ai_assisted: "AI-Assisted",
@@ -24,7 +26,7 @@ const LABEL: Record<VariantKind, string> = {
 };
 
 export const Route = createFileRoute("/_authenticated/assessments/$id/results")({
-  head: () => ({ meta: [{ title: "Results — KudzidzisAI" }] }),
+  head: () => ({ meta: [{ title: "Assessment results — KudzidzisAI" }, { name: "description", content: "Review three redesigned variants, alignment scores and judgement trail evidence." }, { property: "og:title", content: "Assessment results — KudzidzisAI" }, { property: "og:description", content: "Review three redesigned variants, alignment scores and judgement trail evidence." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Results,
 });
 
@@ -39,7 +41,7 @@ function Results() {
     queryFn: async () => {
       const [a, r] = await Promise.all([
         supabase.from("assessments").select("*").eq("id", id).single(),
-        supabase.from("redesigns").select("*").eq("assessment_id", id).order("variant"),
+        supabase.from("redesigns").select("*").eq("assessment_id", id).is("superseded_at", null).order("variant"),
       ]);
       if (a.error) throw a.error;
       if (r.error) throw r.error;
@@ -51,25 +53,17 @@ function Results() {
     if (!data) return;
     setRegenerating(v);
     const [fresh] = await generateAssessmentVariants({
-      originalText: data.assessment.original_text,
+      originalText: assessmentText(data.assessment),
       subjectArea: data.assessment.subject_area,
       courseCode: data.assessment.course_code ?? undefined,
       title: data.assessment.title,
+      assessmentId: id,
+      onlyVariant: v,
     }).then((all) => all.filter((x) => x.variant === v));
     if (!fresh) {
       setRegenerating(null);
       return toast.error("Could not regenerate");
     }
-    await supabase.from("redesigns").delete().eq("assessment_id", id).eq("variant", v);
-    await supabase.from("redesigns").insert({
-      assessment_id: id,
-      variant: v,
-      content_markdown: fresh.content_markdown,
-      alignment_score: fresh.alignment_score,
-      alignment_rationale: fresh.alignment_rationale,
-      model_used: fresh.model_used,
-      generation_ms: fresh.generation_ms,
-    });
     await qc.invalidateQueries({ queryKey: ["assessment-with-redesigns", id] });
     setRegenerating(null);
     toast.success(`${LABEL[v]} regenerated`);
@@ -112,6 +106,7 @@ function Results() {
                 <RadialGauge value={r.alignment_score} />
               </div>
             </div>
+            <LegacyNote status={r.validation_status} />
             <p className="mt-3 text-xs text-muted-foreground">{r.alignment_rationale}</p>
 
             {replacements.length > 0 && (

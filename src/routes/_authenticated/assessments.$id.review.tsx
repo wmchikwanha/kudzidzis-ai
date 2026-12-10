@@ -5,11 +5,20 @@ import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
 import { StepIndicator } from "@/components/StepIndicator";
 import { zimcheGaps } from "@/lib/zimcheMapping";
+import {
+  APPROVED_ATTRIBUTE_SOURCE_AVAILABLE,
+  APPROVED_ATTRIBUTE_SOURCE_WHERE,
+  formalClearanceGaps,
+  pilotExportGaps,
+} from "@/lib/zimcheSource";
+import { parseZnqfLevel, znqfGaps, ZNQF_LEVELS } from "@/lib/standardsMapping";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { stripReplacementMarker, type VariantKind } from "@/lib/aiProvider";
 import { scanText } from "@/lib/anonymise";
+import { assessmentText } from "@/lib/pendingText";
+import { LegacyNote } from "@/components/LegacyNote";
 import { subjectLabel } from "@/lib/subjectAreas";
 
 const LABEL: Record<VariantKind, string> = {
@@ -47,15 +56,17 @@ function ReviewPage() {
     queryFn: async () => {
       const [a, r, l] = await Promise.all([
         supabase.from("assessments").select("*").eq("id", id).single(),
-        supabase.from("redesigns").select("*").eq("assessment_id", id).order("variant"),
+        supabase.from("redesigns").select("*").eq("assessment_id", id).is("superseded_at", null).order("variant"),
         supabase
           .from("governance_logs")
-          .select("id, document_hash, created_at, log_json")
+          .select("id, document_hash, created_at, log_json, validation_status")
           .eq("assessment_id", id)
+          .is("superseded_at", null)
           .order("created_at", { ascending: false }),
       ]);
       if (a.error) throw a.error;
       if (r.error) throw r.error;
+      if (l.error) throw l.error;
       return { assessment: a.data, redesigns: r.data ?? [], logs: l.data ?? [] };
     },
   });
@@ -67,10 +78,18 @@ function ReviewPage() {
       </AppShell>
     );
 
-  const flags = scanText(data.assessment.original_text ?? "");
+  const flags = scanText(assessmentText(data.assessment));
   const log = data.logs[0];
+  const reference = (log?.log_json as { standards_reference?: unknown } | undefined)?.standards_reference;
+  const pilotGaps = pilotExportGaps(reference);
+  const formalGaps = formalClearanceGaps(reference);
   const zGaps = zimcheGaps(
     (log?.log_json as { sections?: { zimcheMapping?: string } } | undefined)?.sections?.zimcheMapping,
+  );
+  const znqf = parseZnqfLevel(data.assessment.level);
+  const nGaps = znqfGaps(
+    (log?.log_json as { sections?: { zimcheMapping?: string } } | undefined)?.sections?.zimcheMapping,
+    znqf,
   );
   const lowScore = data.redesigns.find((r) => (r.alignment_score ?? 0) < 50);
 
@@ -103,17 +122,41 @@ function ReviewPage() {
         : "No governance log generated yet.",
     },
     {
-      label: "ZIMCHE graduate attributes mapped",
+      label: "Pilot capability evidence mapped",
       ok: Boolean(log) && zGaps.length === 0,
       detail: !log
         ? "Generate the governance log to check section 7."
         : zGaps.length === 0
-          ? "Section 7 links each attribute to a specific part of the assessment."
+          ? "Section 7 links the pilot capabilities to assessment evidence; this does not verify an official attribute list."
           : `Gaps: ${zGaps.join(" ")} Regenerate the log or complete section 7 before release.`,
+    },
+    {
+      label: "Section 7 uses the current source reference",
+      ok: Boolean(log) && pilotGaps.length === 0,
+      detail: !log
+        ? "Generate the governance log to check the source reference."
+        : pilotGaps.length === 0
+          ? "Section 7 was written against the reviewed ZIMCHE QA source."
+          : `${pilotGaps.join(" ")} Regenerate the log before export.`,
+    },
+    {
+      label: "AI outputs validated",
+      ok: Boolean(log) && log?.validation_status === "valid" && data.redesigns.length === 3 && data.redesigns.every((r) => r.validation_status === "valid"),
+      detail: "Every variant and the current governance log must pass output validation; legacy, unvalidated and invalid outputs cannot clear QA.",
+    },
+    {
+      label: `ZNQF Level ${znqf} stated in section 7`,
+      ok: Boolean(log) && nGaps.length === 0,
+      detail: !log
+        ? "Generate the governance log to check the ZNQF level."
+        : nGaps.length === 0
+          ? `Section 7 maps attributes at ZNQF Level ${znqf} (${ZNQF_LEVELS[znqf].qualification}). Verification pending.`
+          : `${nGaps.join(" ")} Regenerate the log before release.`,
     },
   ];
 
   const ready = checks.every((c) => c.ok);
+  const formalReady = ready && formalGaps.length === 0;
 
   return (
     <AppShell>
@@ -138,9 +181,13 @@ function ReviewPage() {
           <Link to="/assessments/$id/log" params={{ id }}>
             <Button variant="outline">Governance log</Button>
           </Link>
-          <Link to="/assessments/$id/export" params={{ id }}>
-            <Button disabled={!ready}>{ready ? "Approve & export" : "Export blocked"}</Button>
-          </Link>
+          {ready ? (
+            <Link to="/assessments/$id/export" params={{ id }}>
+              <Button>Export · pilot</Button>
+            </Link>
+          ) : (
+            <Button disabled>Export blocked</Button>
+          )}
         </div>
       </div>
 
@@ -153,7 +200,7 @@ function ReviewPage() {
           </Badge>
           <span className="text-sm text-muted-foreground">
             {ready
-              ? "All readiness checks pass. This redesign can be released to students."
+              ? "All pilot checks pass. Export is available as a pilot record; formal clearance is a separate step."
               : "One or more readiness checks fail. Resolve them before export."}
           </span>
         </div>
@@ -175,15 +222,24 @@ function ReviewPage() {
             </li>
           ))}
         </ul>
+        <div className="mt-4 border-t border-border pt-3 text-xs">
+          <div className="font-medium text-foreground">
+            {formalReady ? "Formal clearance: available" : "Formal clearance: unavailable"}
+          </div>
+          <p className="mt-1 text-muted-foreground">
+            {formalGaps.join(" ")}
+            {!APPROVED_ATTRIBUTE_SOURCE_AVAILABLE && ` ${APPROVED_ATTRIBUTE_SOURCE_WHERE}`}
+          </p>
+        </div>
       </Card>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Card className="p-5">
           <div className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
-            Original question (as submitted)
+            Question (redacted copy as stored)
           </div>
           <pre className="mt-3 max-h-[520px] overflow-auto whitespace-pre-wrap rounded-md border border-border bg-muted/30 p-4 font-mono text-xs leading-6">
-{data.assessment.original_text}
+{assessmentText(data.assessment)}
           </pre>
         </Card>
 
@@ -201,6 +257,7 @@ function ReviewPage() {
                 </div>
                 <Badge variant="secondary">{r.alignment_score}/100</Badge>
               </div>
+              <LegacyNote status={r.validation_status} />
               <p className="mt-2 text-xs text-muted-foreground">{r.alignment_rationale}</p>
               <div className="prose prose-sm mt-3 max-h-72 max-w-none overflow-auto prose-headings:font-semibold prose-headings:text-primary">
                 <ReactMarkdown>{stripReplacementMarker(r.content_markdown)}</ReactMarkdown>

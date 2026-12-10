@@ -18,6 +18,10 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
     meta: [
       { title: "Dashboard — KudzidzisAI" },
       { name: "description", content: "Your assessments and their AI-era redesign status." },
+      { property: "og:title", content: "Dashboard — KudzidzisAI" },
+      { property: "og:description", content: "Role-specific assessment redesign and quality assurance workbench." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Dashboard,

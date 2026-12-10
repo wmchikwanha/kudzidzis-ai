@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep ZIMCHE source provenance in the shared source module, separate from pilot capabilities; official QA standards must never be presented as an official graduate-attribute taxonomy.

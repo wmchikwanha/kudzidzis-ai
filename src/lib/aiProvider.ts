@@ -11,6 +11,8 @@ export interface RedesignInput {
   subjectArea: string;
   courseCode?: string;
   title: string;
+  assessmentId?: string;
+  onlyVariant?: VariantKind;
 }
 
 export interface VariantResult {
@@ -21,6 +23,10 @@ export interface VariantResult {
   generation_ms: number;
   model_used: string;
   alignment_criteria?: Record<string, { score: number; justification: string }>;
+  prompt_version?: string;
+  scoring_version?: string;
+  validation_status?: "valid" | "invalid";
+  validation_errors?: string[];
 }
 
 export type VariantSet = VariantResult[];
@@ -35,6 +41,7 @@ export interface LogInput {
   assessmentTitle: string;
   courseCode?: string;
   subjectArea: string;
+  level?: string | null;
   originalText: string;
   variants: VariantResult[];
   lecturer: { fullName?: string | null; institution?: string | null; department?: string | null };
@@ -55,6 +62,11 @@ export interface LogDocument {
     declaration: string;
   };
   raw: LogInput;
+  validation_status?: "valid" | "invalid";
+  validation_errors?: string[];
+  prompt_version?: string;
+  model_used?: string;
+  standards_reference?: { version: string; title: string; url: string; attributeListVerified: boolean };
 }
 
 export interface Replacement { from: string; to: string; note?: string }
@@ -93,6 +105,7 @@ export function stripReplacementMarker(md: string): string {
 
 function toFriendly(err: unknown): never {
   const raw = err instanceof Error ? err.message : String(err);
+  if (raw.includes("RUN_IN_PROGRESS")) throw new Error("A generation is already running for this assessment. Please wait for it to finish.");
   if (raw.includes("ANONYMISATION_VIOLATION")) {
     throw new Error("ANONYMISATION_VIOLATION: this text still contains student identifiers. Return to the anonymisation gate.");
   }
@@ -109,6 +122,8 @@ export async function generateAssessmentVariants(input: RedesignInput): Promise<
           subjectArea: input.subjectArea,
           courseCode: input.courseCode,
           title: input.title,
+          assessmentId: input.assessmentId,
+          onlyVariant: input.onlyVariant,
         },
       },
     });
@@ -138,6 +153,7 @@ export async function generateGovernanceLog(input: LogInput): Promise<LogDocumen
           assessmentTitle: input.assessmentTitle,
           courseCode: input.courseCode ?? null,
           subjectArea: input.subjectArea,
+          level: input.level ?? null,
           originalText: input.originalText,
           variants: input.variants.map((v) => ({
             variant: v.variant,
@@ -152,11 +168,16 @@ export async function generateGovernanceLog(input: LogInput): Promise<LogDocumen
           },
         },
       },
-    })) as { sections: LogDocument["sections"] };
+    })) as { sections: LogDocument["sections"]; validation_status: "valid" | "invalid"; validation_errors: string[]; prompt_version: string; model_used: string; standards_reference: LogDocument["standards_reference"] };
     return {
       generatedAt: new Date().toISOString(),
       raw: input,
       sections: res.sections,
+      validation_status: res.validation_status,
+      validation_errors: res.validation_errors,
+      prompt_version: res.prompt_version,
+      model_used: res.model_used,
+      standards_reference: res.standards_reference,
     };
   } catch (err) {
     toFriendly(err);

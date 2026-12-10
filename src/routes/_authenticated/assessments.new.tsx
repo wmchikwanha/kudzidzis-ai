@@ -14,9 +14,10 @@ import { DEMO_ASSESSMENT } from "@/lib/demoAssessment";
 import { StepIndicator } from "@/components/StepIndicator";
 import { toast } from "sonner";
 import { z } from "zod";
+import { setPendingText } from "@/lib/pendingText";
 
 export const Route = createFileRoute("/_authenticated/assessments/new")({
-  head: () => ({ meta: [{ title: "New assessment — KudzidzisAI" }] }),
+  head: () => ({ meta: [{ title: "New assessment — KudzidzisAI" }, { name: "description", content: "Capture a tertiary assessment for privacy checking and AI-era redesign." }, { property: "og:title", content: "New assessment — KudzidzisAI" }, { property: "og:description", content: "Capture a tertiary assessment for privacy checking and AI-era redesign." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: NewAssessment,
 });
 
@@ -77,7 +78,8 @@ function NewAssessment() {
         title: parsed.data.title,
         course_code: parsed.data.courseCode || null,
         subject_area: subjectArea,
-        original_text: parsed.data.originalText,
+        // Raw text is never stored; it stays in memory until the privacy gate passes.
+        original_text: "",
         source_file_name: fileName,
         status: "draft",
       })
@@ -85,6 +87,7 @@ function NewAssessment() {
       .single();
     setBusy(false);
     if (error || !data) return toast.error(error?.message ?? "Could not create assessment");
+    setPendingText(data.id, parsed.data.originalText);
     navigate({ to: "/assessments/$id/anonymise", params: { id: data.id } });
   }
 
@@ -107,9 +110,11 @@ function NewAssessment() {
           </Button>
         </div>
         <div className="mt-4 border-l-2 border-accent bg-accent/5 px-3 py-2 text-xs text-foreground">
-          <span className="font-semibold text-accent">Privacy note.</span>{" "}
-          Never paste text containing student names, national IDs, phone numbers, emails, or individual
-          marks. The anonymisation gate blocks obvious cases, but you are the primary safeguard.
+          <span className="font-semibold text-accent">What we store.</span>{" "}
+          Your pasted text stays in this browser tab only. After the privacy check passes we save just
+          the redacted text, a count of what was removed in each category, and a fingerprint of the
+          redacted text. The original is never saved. You are still the primary safeguard: never paste
+          student names, national IDs, phone numbers, emails, or individual marks.
         </div>
       </div>
 

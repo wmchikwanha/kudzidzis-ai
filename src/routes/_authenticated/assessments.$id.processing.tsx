@@ -6,9 +6,10 @@ import { Card } from "@/components/ui/card";
 import { generateAssessmentVariants } from "@/lib/aiProvider";
 import { StepIndicator } from "@/components/StepIndicator";
 import { toast } from "sonner";
+import { assessmentText } from "@/lib/pendingText";
 
 export const Route = createFileRoute("/_authenticated/assessments/$id/processing")({
-  head: () => ({ meta: [{ title: "Redesigning… — KudzidzisAI" }] }),
+  head: () => ({ meta: [{ title: "Assessment generation — KudzidzisAI" }, { name: "description", content: "Generate AI-assisted, AI-limited and AI-resistant assessment variants." }, { property: "og:title", content: "Assessment generation — KudzidzisAI" }, { property: "og:description", content: "Generate AI-assisted, AI-limited and AI-resistant assessment variants." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Processing,
 });
 
@@ -38,10 +39,11 @@ function Processing() {
       let variants;
       try {
         variants = await generateAssessmentVariants({
-          originalText: a.original_text,
+          originalText: assessmentText(a),
           subjectArea: a.subject_area,
           courseCode: a.course_code ?? undefined,
           title: a.title,
+          assessmentId: id,
         });
       } catch (err) {
         const msg = err instanceof Error ? err.message : "Generation failed.";
@@ -58,20 +60,6 @@ function Processing() {
         await new Promise((r) => setTimeout(r, 250));
       }
 
-      await supabase.from("redesigns").delete().eq("assessment_id", id);
-      const { error: insErr } = await supabase.from("redesigns").insert(
-        variants.map((v) => ({
-          assessment_id: id,
-          variant: v.variant,
-          content_markdown: v.content_markdown,
-          alignment_score: v.alignment_score,
-          alignment_rationale: v.alignment_rationale,
-          model_used: v.model_used,
-          generation_ms: v.generation_ms,
-        })),
-      );
-      if (insErr) return toast.error(insErr.message);
-      await supabase.from("assessments").update({ status: "variants_generated" }).eq("id", id);
       navigate({ to: "/assessments/$id/results", params: { id } });
     })();
   }, [id, navigate]);

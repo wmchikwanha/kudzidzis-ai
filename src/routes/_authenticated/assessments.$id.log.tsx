@@ -1,3 +1,4 @@
+import { fileGovernanceLog } from "@/lib/ai.functions";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -10,9 +11,10 @@ import { shortHash, sha256Hex } from "@/lib/hash";
 import { subjectLabel } from "@/lib/subjectAreas";
 import { StepIndicator } from "@/components/StepIndicator";
 import { toast } from "sonner";
+import { assessmentText } from "@/lib/pendingText";
 
 export const Route = createFileRoute("/_authenticated/assessments/$id/log")({
-  head: () => ({ meta: [{ title: "Governance Log — KudzidzisAI" }] }),
+  head: () => ({ meta: [{ title: "Governance Log — KudzidzisAI" }, { name: "description", content: "Read and download the Faculty AI Governance Log with source-aware section 7 mapping." }, { property: "og:title", content: "Governance Log — KudzidzisAI" }, { property: "og:description", content: "Read and download the Faculty AI Governance Log with source-aware section 7 mapping." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: LogPage,
 });
 
@@ -43,7 +45,7 @@ function LogPage() {
     queryFn: async () => {
       const [a, r, p] = await Promise.all([
         supabase.from("assessments").select("*").eq("id", id).single(),
-        supabase.from("redesigns").select("*").eq("assessment_id", id).order("variant"),
+        supabase.from("redesigns").select("*").eq("assessment_id", id).is("superseded_at", null).order("variant"),
         supabase.from("profiles").select("*").maybeSingle(),
       ]);
       if (a.error) throw a.error;
@@ -60,7 +62,8 @@ function LogPage() {
           assessmentTitle: data.assessment.title,
           courseCode: data.assessment.course_code ?? undefined,
           subjectArea: data.assessment.subject_area,
-          originalText: data.assessment.original_text,
+          level: data.assessment.level,
+          originalText: assessmentText(data.assessment),
           variants: data.redesigns as any,
           lecturer: {
             fullName: data.profile?.full_name,
@@ -73,13 +76,18 @@ function LogPage() {
         const fullHash = await sha256Hex(canonical);
         setFullHashState(fullHash);
         setHash(fullHash.slice(0, 12));
-        await supabase.from("governance_logs").insert({
-          assessment_id: id,
-          user_id: (await supabase.auth.getUser()).data.user!.id,
-          log_json: generated as any,
-          document_hash: fullHash,
+        await fileGovernanceLog({
+          data: {
+            assessmentId: id,
+            logJson: generated as unknown as Record<string, unknown>,
+            documentHash: fullHash,
+            modelUsed: generated.model_used ?? null,
+            promptVersion: generated.prompt_version ?? null,
+            validationStatus: generated.validation_status ?? "unvalidated",
+          },
         });
-        await supabase.from("assessments").update({ status: "log_generated" }).eq("id", id);
+        if (generated.validation_status === "invalid") toast.warning("Log generated but failed strict validation after a retry. Regenerate before filing.");
+
       } catch (err) {
         toast.error(err instanceof Error ? err.message : "Could not generate log.");
       }
@@ -150,7 +158,7 @@ function LogPage() {
     write("4. AI Tools Considered and Used", doc.sections.aiToolsConsidered);
     write("5. Pedagogical Justification", doc.sections.pedagogicalJustification);
     write("6. Workforce Alignment Reasoning", doc.sections.workforceAlignment);
-    write("7. ZIMCHE Graduate Attributes Mapping", doc.sections.zimcheMapping || "[LECTURER TO CONFIRM ATTRIBUTES]");
+    write("7. ZIMCHE QA Reference and Pilot Capability Mapping", doc.sections.zimcheMapping || "[LECTURER TO CONFIRM ATTRIBUTES]");
     write("8. Integrity and Fairness Considerations", doc.sections.integrityFairness);
     write("9. Declaration", doc.sections.declaration);
 
@@ -269,7 +277,7 @@ function LogPage() {
               ["4. AI Tools Considered and Used", doc.sections.aiToolsConsidered],
               ["5. Pedagogical Justification", doc.sections.pedagogicalJustification],
               ["6. Workforce Alignment Reasoning", doc.sections.workforceAlignment],
-              ["7. ZIMCHE Graduate Attributes Mapping", doc.sections.zimcheMapping || "[LECTURER TO CONFIRM ATTRIBUTES]"],
+              ["7. ZIMCHE QA Reference and Pilot Capability Mapping", doc.sections.zimcheMapping || "[LECTURER TO CONFIRM ATTRIBUTES]"],
               ["8. Integrity and Fairness Considerations", doc.sections.integrityFairness],
               ["9. Declaration", doc.sections.declaration],
             ] as const
