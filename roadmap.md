@@ -1,5 +1,7 @@
 # Roadmap — Trust Foundations
 
+- [x] Public audit verification: exact filed-hash lookup, local JSON integrity check, audit-record download, and signed-out end-to-end tests
+
 - [x] 1. Shared PII module (browser + server)
 - [x] 2. Store redacted text only (additive; drop original_text waits on user confirmation)
 - [x] 3. Prompt-injection fencing

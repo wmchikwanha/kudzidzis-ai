@@ -66,6 +66,7 @@ function Landing() {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
           <Wordmark />
           <div className="flex items-center gap-3">
+            <Button asChild variant="outline" size="sm"><Link to="/verify">Verify log</Link></Button>
             <span className="hidden text-xs uppercase tracking-[0.18em] text-muted-foreground md:inline">
               No sign-up needed
             </span>

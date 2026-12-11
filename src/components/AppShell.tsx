@@ -43,7 +43,7 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
               Faculty AI Governance Workbench
             </span>
           </Link>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-end gap-4">
             {role && (
               <span className="hidden text-xs uppercase tracking-[0.16em] text-muted-foreground md:inline">
                 {roleLabel(role)}
@@ -57,6 +57,9 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
             </Link>
             <Link to="/help" className="text-sm text-muted-foreground hover:text-primary">
               Help
+            </Link>
+            <Link to="/verify" className="text-sm text-muted-foreground hover:text-primary">
+              Verify log
             </Link>
             <button onClick={resetDemo} className="text-sm text-muted-foreground hover:text-primary">
               Reset demo
